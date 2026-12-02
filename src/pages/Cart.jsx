@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 function Cart() {
-  const { panier, retirer, changerQuantite, vider, totalPrix } = useCart();
+  const { panier, retirer, changerQuantite, vider, sousTotal, fraisLivraison, totalPrix } =
+    useCart();
 
   if (panier.length === 0) {
     return (
@@ -31,7 +32,9 @@ function Cart() {
 
             <div className="flex-1">
               <p className="font-semibold">{article.nom}</p>
-              <p className="text-gray-600 text-sm">{article.prix} FCFA</p>
+              <p className="text-gray-600 text-sm">
+                {article.prix.toLocaleString("fr-FR")} FCFA
+              </p>
 
               <div className="flex items-center gap-2 mt-2">
                 <button
@@ -65,14 +68,24 @@ function Cart() {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 mt-6 flex justify-between items-center">
-        <p className="text-lg font-bold">
-          Total : {totalPrix.toLocaleString("fr-FR")} FCFA
-        </p>
-        <button onClick={vider} className="text-sm underline">
+      <div className="bg-white rounded-xl shadow p-4 mt-6 space-y-2">
+        <div className="flex justify-between">
+          <span>Sous-total</span>
+          <span>{sousTotal.toLocaleString("fr-FR")} FCFA</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Livraison</span>
+          <span>{fraisLivraison.toLocaleString("fr-FR")} FCFA</span>
+        </div>
+        <div className="flex justify-between text-lg font-bold border-t pt-2">
+          <span>Total</span>
+          <span>{totalPrix.toLocaleString("fr-FR")} FCFA</span>
+        </div>
+        <button onClick={vider} className="text-sm underline pt-1">
           Vider le panier
         </button>
       </div>
+
       <Link
         to="/commande"
         className="block text-center bg-black text-white rounded-lg py-3 mt-4 font-semibold hover:bg-gray-800"

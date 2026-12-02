@@ -1,11 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { FRAIS_LIVRAISON } from "../config";
 
 const CartContext = createContext();
 
+const CLE_PANIER = "panier-v2";
+
 function chargerPanier() {
   try {
-    const sauvegarde = localStorage.getItem("panier");
-    return sauvegarde ? JSON.parse(sauvegarde) : [];
+    const sauvegarde = localStorage.getItem(CLE_PANIER);
+    if (!sauvegarde) return [];
+    const donnees = JSON.parse(sauvegarde);
+    return Array.isArray(donnees) ? donnees : [];
   } catch {
     return [];
   }
@@ -15,10 +20,11 @@ export function CartProvider({ children }) {
   const [panier, setPanier] = useState(chargerPanier);
 
   useEffect(() => {
-    localStorage.setItem("panier", JSON.stringify(panier));
+    localStorage.setItem(CLE_PANIER, JSON.stringify(panier));
   }, [panier]);
 
   function ajouter(produit, quantite = 1) {
+    if (!produit.disponible) return;
     setPanier((prev) => {
       const existe = prev.find((a) => a.id === produit.id);
       if (existe) {
@@ -58,11 +64,16 @@ export function CartProvider({ children }) {
   }
 
   const totalArticles = panier.reduce((somme, a) => somme + a.quantite, 0);
-  const totalPrix = panier.reduce((somme, a) => somme + a.prix * a.quantite, 0);
+  const sousTotal = panier.reduce((somme, a) => somme + a.prix * a.quantite, 0);
+  const fraisLivraison = panier.length === 0 ? 0 : FRAIS_LIVRAISON;
+  const totalPrix = sousTotal + fraisLivraison;
 
   return (
     <CartContext.Provider
-      value={{ panier, ajouter, retirer, changerQuantite, vider, totalArticles, totalPrix }}
+      value={{
+        panier, ajouter, retirer, changerQuantite, vider,
+        totalArticles, sousTotal, fraisLivraison, totalPrix,
+      }}
     >
       {children}
     </CartContext.Provider>

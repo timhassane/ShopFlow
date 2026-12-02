@@ -4,7 +4,9 @@ export function formaterPrix(montant) {
   return montant.toLocaleString("fr-FR") + " FCFA";
 }
 
-export function genererMessage(panier, total, client) {
+export function genererMessage(panier, montants, client) {
+  const { sousTotal, fraisLivraison, totalPrix } = montants;
+
   const lignes = panier
     .map((a) => `- ${a.nom} x${a.quantite} : ${formaterPrix(a.prix * a.quantite)}`)
     .join("\n");
@@ -12,7 +14,9 @@ export function genererMessage(panier, total, client) {
   let message =
     `Bonjour, je souhaite passer commande :\n\n` +
     `${lignes}\n\n` +
-    `Total : ${formaterPrix(total)}\n\n` +
+    `Sous-total : ${formaterPrix(sousTotal)}\n` +
+    `Livraison : ${formaterPrix(fraisLivraison)}\n` +
+    `Total : ${formaterPrix(totalPrix)}\n\n` +
     `Nom : ${client.nom}\n` +
     `Téléphone : ${client.telephone}\n` +
     `Adresse de livraison : ${client.adresse}`;

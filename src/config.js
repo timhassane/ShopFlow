@@ -1,0 +1,1 @@
+export const FRAIS_LIVRAISON = 1500;

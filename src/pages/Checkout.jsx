@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import { formaterPrix, genererMessage, genererLien } from "../utils/whatsapp";
 
 function Checkout() {
-  const { panier, totalPrix, vider } = useCart();
+  const { panier, sousTotal, fraisLivraison, totalPrix, vider } = useCart();
   const navigate = useNavigate();
 
   const [client, setClient] = useState({
@@ -44,13 +44,17 @@ function Checkout() {
   }
 
   function envoyer(e) {
-    e.preventDefault(); 
+    e.preventDefault();
 
     const nouvelles = valider();
     setErreurs(nouvelles);
     if (Object.keys(nouvelles).length > 0) return;
 
-    const message = genererMessage(panier, totalPrix, client);
+    const message = genererMessage(
+      panier,
+      { sousTotal, fraisLivraison, totalPrix },
+      client
+    );
     const lien = genererLien(message);
 
     window.open(lien, "_blank");
@@ -116,6 +120,18 @@ function Checkout() {
             </li>
           ))}
         </ul>
+
+        <div className="border-t mt-4 pt-4 space-y-1 text-sm">
+          <div className="flex justify-between">
+            <span>Sous-total</span>
+            <span>{formaterPrix(sousTotal)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Livraison</span>
+            <span>{formaterPrix(fraisLivraison)}</span>
+          </div>
+        </div>
+
         <p className="font-bold text-lg border-t mt-4 pt-4">
           Total : {formaterPrix(totalPrix)}
         </p>
