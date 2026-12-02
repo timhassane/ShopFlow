@@ -5,7 +5,7 @@ function Header() {
   const { totalArticles } = useCart();
 
   const style = ({ isActive }) =>
-    `transition-colors duration-200 ${
+    `whitespace-nowrap transition-colors duration-200 ${
       isActive
         ? "text-white font-bold border-b-2 border-white pb-1"
         : "text-white/80 hover:text-white"
@@ -13,15 +13,20 @@ function Header() {
 
   return (
     <header className="bg-forest text-white sticky top-0 z-50 shadow-md">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-5">
-        <Link to="/" className="text-3xl font-bold tracking-wide">
-          ELI<span className="text-sage">ANA</span>
-          <span className="block text-[9px] tracking-[0.35em] font-normal text-white/70 text-center mt-1">
-            SHOP
-          </span>
-        </Link>
+      <div className="max-w-6xl mx-auto px-3 py-4 sm:px-4 md:flex md:items-center md:justify-between md:gap-6 md:py-5">
 
-        <nav className="flex flex-wrap gap-5 items-center text-sm sm:text-base font-medium">
+        {/* Logo */}
+        <div className="flex justify-center md:justify-start">
+          <Link to="/" className="text-2xl sm:text-3xl font-bold tracking-wide text-center">
+            ELI<span className="text-sage">ANA</span>
+            <span className="block text-[9px] tracking-[0.35em] font-normal text-white/70 mt-1">
+              SHOP
+            </span>
+          </Link>
+        </div>
+
+        {/* Navigation */}
+        <nav className="mt-4 flex items-center justify-center gap-3 sm:gap-5 md:mt-0 md:gap-6 text-xs sm:text-sm md:text-base font-medium">
           <NavLink to="/" end className={style}>
             Accueil
           </NavLink>
@@ -34,10 +39,11 @@ function Header() {
             Contact
           </NavLink>
 
+          {/* Panier */}
           <Link
             to="/panier"
             aria-label={`Voir le panier, ${totalArticles} article(s)`}
-            className="relative flex items-center justify-center w-11 h-11 rounded-full hover:bg-white/10 transition-colors"
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/10 transition-colors sm:h-10 sm:w-10"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -45,7 +51,7 @@ function Header() {
               viewBox="0 0 24 24"
               strokeWidth={1.8}
               stroke="currentColor"
-              className="w-7 h-7"
+              className="h-6 w-6 sm:h-7 sm:w-7"
             >
               <path
                 strokeLinecap="round"
