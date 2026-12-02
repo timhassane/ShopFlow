@@ -1,11 +1,23 @@
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+
 function ProductCard({ produit }) {
+  const { ajouter } = useCart();
+
   return (
-    <div className="bg-linear-to-r from-red-300 to-amber-300 rounded-xl shadow hover:shadow-lg transition overflow-hidden">
-      <img src={produit.image} alt={produit.nom} className="w-full h-48 object-cover" />
+    <div className="bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden">
+      <Link to={`/produit/${produit.id}`}>
+        <img src={produit.image} alt={produit.nom} className="w-full h-48 object-cover" loading="lazy"/>
+      </Link>
       <div className="p-4">
-        <h3 className="font-bold text-2xl text-[#0E6600]">{produit.nom}</h3>
+        <Link to={`/produit/${produit.id}`} className="font-semibold hover:underline">
+          {produit.nom}
+        </Link>
         <p className="text-gray-600 mb-3">{produit.prix} FCFA</p>
-        <button className="w-full bg-[#1BCC00] text-white rounded-lg py-2 hover:bg-[#0E6600] cursor-pointer" >
+        <button
+          onClick={() => ajouter(produit)}
+          className="w-full bg-black text-white rounded-lg py-2 hover:bg-gray-800"
+        >
           Ajouter au panier
         </button>
       </div>
