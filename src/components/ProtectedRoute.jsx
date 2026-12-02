@@ -10,12 +10,19 @@ function ProtectedRoute({ children }) {
     let actif = true;
 
     async function verifierAdmin() {
-      const { data: sessionData } = await supabase.auth.getSession();
+      if (actif) {
+        setLoading(true);
+        setAutorise(false);
+      }
 
-      const user = sessionData.session?.user;
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
 
-      if (!user) {
+      const user = sessionData?.session?.user;
+
+      if (sessionError || !user) {
         if (actif) {
+          setAutorise(false);
           setLoading(false);
         }
         return;
@@ -35,8 +42,18 @@ function ProtectedRoute({ children }) {
 
     verifierAdmin();
 
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setAutorise(false);
+        setLoading(false);
+      }
+    });
+
     return () => {
       actif = false;
+      subscription.unsubscribe();
     };
   }, []);
 
