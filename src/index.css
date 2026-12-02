@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+/* Palette officielle Eliana Shop */
+@theme {
+  --color-forest: #164b35;
+  --color-emerald: #23865b;
+  --color-sage: #dce9df;
+  --color-cream: #fafaf5;
+  --color-dark: #202820;
+}
+
+/* Réglages généraux */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", Arial, sans-serif;
+  background-color: #fafaf5;
+  color: #202820;
+}
+
+/* Sélection du texte */
+::selection {
+  background-color: #23865b;
+  color: white;
+}
+
+/* Boutons */
+button {
+  cursor: pointer;
+}
+
+/* Images */
+img {
+  max-width: 100%;
+}
