@@ -1,21 +1,24 @@
+
 import { Link } from "react-router-dom";
+import { BOUTIQUE } from "../config";
 
 function Footer() {
+  const numeroWhatsApp = BOUTIQUE.whatsapp;
+
   return (
     <footer className="bg-forest text-white mt-10">
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
           <div>
             <Link to="/" className="text-3xl font-bold tracking-wide">
-              ELI<span className="text-sage">ANA</span>
+              {BOUTIQUE.nom}
               <span className="block text-[9px] tracking-[0.35em] font-normal mt-1">
-                SHOP
+                {BOUTIQUE.suffixe}
               </span>
             </Link>
 
             <p className="text-white/70 text-sm leading-relaxed mt-5 max-w-xs">
-              L'élégance au quotidien. Découvrez notre sélection de vêtements,
-              chaussures et accessoires pour affirmer votre style.
+              {BOUTIQUE.description}
             </p>
           </div>
 
@@ -42,12 +45,12 @@ function Footer() {
             <h3 className="font-bold text-lg mb-5">Nous contacter</h3>
 
             <div className="text-sm text-white/70 space-y-4">
-              <p>WhatsApp : +225 05 06 80 41 74</p>
-              <p>Du lundi au samedi</p>
-              <p>De 8h à 18h</p>
+              <p>WhatsApp : {BOUTIQUE.telephone}</p>
+              <p>{BOUTIQUE.horaires.semaine}</p>
+              <p>De {BOUTIQUE.horaires.heureSemaine}</p>
 
               <a
-                href="https://wa.me/2250506804174"
+                href={`https://wa.me/${numeroWhatsApp}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block bg-white text-forest px-5 py-2.5 rounded-xl font-semibold hover:bg-sage transition-colors"
@@ -60,7 +63,8 @@ function Footer() {
 
         <div className="border-t border-white/20 mt-10 pt-6 text-center">
           <p className="text-xs text-white/60">
-            © {new Date().getFullYear()} Eliana Shop. Tous droits réservés.
+            © {new Date().getFullYear()} {BOUTIQUE.nom} {BOUTIQUE.suffixe}.
+            Tous droits réservés.
           </p>
         </div>
       </div>

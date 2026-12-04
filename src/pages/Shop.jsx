@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../../supabase";
 import ProductCard from "../components/ProductCard";
 import Filters from "../components/Filters";
+import { BOUTIQUE } from "../config";
 
 function Shop() {
   const [products, setProducts] = useState([]);
@@ -55,6 +56,12 @@ function Shop() {
     );
   }
 
+  function reinitialiserFiltres() {
+    setRecherche("");
+    setCategorie("Toutes");
+    setTri("aucun");
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
@@ -87,7 +94,7 @@ function Shop() {
 
         <div className="relative z-10">
           <p className="mb-5 text-xs font-medium uppercase tracking-[0.4em] text-sage">
-            Eliana Shop
+            {BOUTIQUE.nom} {BOUTIQUE.suffixe}
           </p>
 
           <h1 className="text-4xl font-light tracking-wide md:text-6xl">
@@ -97,8 +104,7 @@ function Shop() {
           <div className="mx-auto my-7 h-px w-16 bg-sage" />
 
           <p className="mx-auto max-w-lg text-sm leading-7 text-white/75 md:text-base">
-            Découvrez une sélection de pièces pensées pour révéler
-            votre élégance et affirmer votre style.
+            {BOUTIQUE.description}
           </p>
         </div>
       </section>
@@ -136,11 +142,8 @@ function Shop() {
 
           <div className="flex justify-end">
             <button
-              onClick={() => {
-                setRecherche("");
-                setCategorie("Toutes");
-                setTri("aucun");
-              }}
+              type="button"
+              onClick={reinitialiserFiltres}
               className="text-xs font-medium uppercase tracking-widest text-emerald transition-colors duration-300 hover:text-forest"
             >
               Réinitialiser les filtres ↺
@@ -161,11 +164,8 @@ function Shop() {
             </p>
 
             <button
-              onClick={() => {
-                setRecherche("");
-                setCategorie("Toutes");
-                setTri("aucun");
-              }}
+              type="button"
+              onClick={reinitialiserFiltres}
               className="mt-6 border-b border-forest pb-1 text-xs font-semibold uppercase tracking-widest text-forest transition-colors hover:text-emerald"
             >
               Voir tous les articles

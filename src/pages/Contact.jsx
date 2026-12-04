@@ -1,10 +1,14 @@
+import { BOUTIQUE } from "../config";
+
 function Contact() {
+  const horaires = BOUTIQUE.horaires;
+
   return (
     <div className="bg-cream min-h-[70vh] px-4 py-16">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-12">
           <p className="text-emerald uppercase tracking-[0.25em] text-xs font-bold mb-3">
-            Eliana Shop
+            {BOUTIQUE.nom} {BOUTIQUE.suffixe}
           </p>
 
           <h1 className="text-4xl md:text-5xl font-bold text-forest mb-4">
@@ -33,11 +37,11 @@ function Contact() {
             </p>
 
             <p className="text-dark font-semibold mb-6">
-              +225 05 06 80 41 74
+              {BOUTIQUE.telephone}
             </p>
 
             <a
-              href="https://wa.me/2250506804174"
+              href={`https://wa.me/${BOUTIQUE.whatsapp}`}
               target="_blank"
               rel="noreferrer"
               className="inline-block bg-forest hover:bg-emerald text-white px-6 py-3 rounded-xl font-semibold transition-colors"
@@ -60,15 +64,26 @@ function Contact() {
               heures d'ouverture.
             </p>
 
-            <div className="border-t border-white/20 pt-5">
+            <div className="border-t border-white/20 pt-5 space-y-4">
               <div className="flex justify-between items-center gap-4">
-                <span className="text-white/75">Lundi au samedi</span>
-                <span className="font-semibold">8h – 18h</span>
-                <span className="text-white/75">Dimanche</span>
-                <span className="font-semibold">8h – 15h</span>
+                <span className="text-white/75">
+                  {horaires.semaine}
+                </span>
+                <span className="font-semibold">
+                  {horaires.heureSemaine}
+                </span>
               </div>
 
-              <p className="text-sm text-white/60 mt-4">
+              <div className="flex justify-between items-center gap-4">
+                <span className="text-white/75">
+                  {horaires.dimanche}
+                </span>
+                <span className="font-semibold">
+                  {horaires.heureDimanche}
+                </span>
+              </div>
+
+              <p className="text-sm text-white/60 pt-2">
                 Nous serons ravis de vous répondre.
               </p>
             </div>
@@ -77,7 +92,7 @@ function Contact() {
 
         <div className="text-center mt-12">
           <p className="text-forest font-medium">
-            Eliana Shop — L'élégance au quotidien.
+            {BOUTIQUE.nom} {BOUTIQUE.suffixe} — {BOUTIQUE.slogan}.
           </p>
         </div>
       </div>

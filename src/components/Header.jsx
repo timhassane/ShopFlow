@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { BOUTIQUE } from "../config";
 
 function Header() {
   const { totalArticles } = useCart();
@@ -15,17 +16,18 @@ function Header() {
     <header className="bg-forest text-white sticky top-0 z-50 shadow-md">
       <div className="max-w-6xl mx-auto px-3 py-4 sm:px-4 md:flex md:items-center md:justify-between md:gap-6 md:py-5">
 
-        {/* Logo */}
         <div className="flex justify-center md:justify-start">
-          <Link to="/" className="text-2xl sm:text-3xl font-bold tracking-wide text-center">
-            ELI<span className="text-sage">ANA</span>
+          <Link
+            to="/"
+            className="text-2xl sm:text-3xl font-bold tracking-wide text-center"
+          >
+            {BOUTIQUE.nom}
             <span className="block text-[9px] tracking-[0.35em] font-normal text-white/70 mt-1">
-              SHOP
+              {BOUTIQUE.suffixe}
             </span>
           </Link>
         </div>
 
-        {/* Navigation */}
         <nav className="mt-4 flex items-center justify-center gap-3 sm:gap-5 md:mt-0 md:gap-6 text-xs sm:text-sm md:text-base font-medium">
           <NavLink to="/" end className={style}>
             Accueil
@@ -39,7 +41,6 @@ function Header() {
             Contact
           </NavLink>
 
-          {/* Panier */}
           <Link
             to="/panier"
             aria-label={`Voir le panier, ${totalArticles} article(s)`}

@@ -5,7 +5,7 @@ import ScrollToTop from "./ScrollToTop";
 
 function Layout() {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-cream">
       <ScrollToTop />
       <Header />
       <main className="max-w-6xl mx-auto p-4 flex-1 w-full">

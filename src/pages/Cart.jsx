@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { BOUTIQUE } from "../config";
 
 function Cart() {
   const {
@@ -15,11 +16,11 @@ function Cart() {
   if (panier.length === 0) {
     return (
       <div className="flex min-h-96 flex-col items-center justify-center py-16 text-center">
-        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#DCE9DF] text-4xl text-[#164B35]">
+        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-sage text-4xl text-forest">
           ♡
         </div>
 
-        <h2 className="mb-3 text-2xl font-bold text-[#164B35]">
+        <h2 className="mb-3 text-2xl font-bold text-forest">
           Votre panier est vide
         </h2>
 
@@ -29,7 +30,7 @@ function Cart() {
 
         <Link
           to="/boutique"
-          className="rounded-full bg-[#164B35] px-8 py-3 font-semibold text-white transition hover:bg-[#23865B]"
+          className="rounded-full bg-forest px-8 py-3 font-semibold text-white transition hover:bg-emerald"
         >
           Découvrir nos produits
         </Link>
@@ -38,13 +39,13 @@ function Cart() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5] py-8">
+    <div className="min-h-screen bg-cream py-8">
       <div className="mb-10">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-[#23865B]">
-          Eliana Shop
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-emerald">
+          {BOUTIQUE.nom} {BOUTIQUE.suffixe}
         </p>
 
-        <h1 className="text-3xl font-bold text-[#164B35] md:text-4xl">
+        <h1 className="text-3xl font-bold text-forest md:text-4xl">
           Votre panier
         </h1>
 
@@ -64,8 +65,8 @@ function Cart() {
 
             return (
               <div
-                key={article.id}
-                className="flex flex-col gap-4 rounded-2xl border border-[#DCE9DF] bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+                key={`${article.id}-${article.taille || "sans-taille"}`}
+                className="flex flex-col gap-4 rounded-2xl border border-sage bg-white p-4 shadow-sm sm:flex-row sm:items-center"
               >
                 <img
                   src={image}
@@ -77,34 +78,48 @@ function Cart() {
                 />
 
                 <div className="flex-1">
-                  <h2 className="text-lg font-bold text-[#164B35]">
+                  <h2 className="text-lg font-bold text-forest">
                     {article.nom}
                   </h2>
 
+                  {article.taille && (
+                    <p className="mt-1 text-sm font-medium text-emerald">
+                      Taille : {article.taille}
+                    </p>
+                  )}
+
                   <p className="mt-1 text-sm text-gray-500">
-                    {Number(article.prix).toLocaleString("fr-FR")} FCFA / unité
+                    {Number(article.prix).toLocaleString("fr-FR")} {BOUTIQUE.devise} / unité
                   </p>
 
-                  <div className="mt-4 flex w-fit items-center gap-4 rounded-full bg-[#DCE9DF] px-3 py-2">
+                  <div className="mt-4 flex w-fit items-center gap-4 rounded-full bg-sage px-3 py-2">
                     <button
                       onClick={() =>
-                        changerQuantite(article.id, article.quantite - 1)
+                        changerQuantite(
+                          article.id,
+                          article.taille || null,
+                          article.quantite - 1
+                        )
                       }
                       disabled={article.quantite <= 1}
-                      className="font-bold text-[#164B35] disabled:opacity-30"
+                      className="font-bold text-forest disabled:opacity-30"
                     >
                       −
                     </button>
 
-                    <span className="min-w-5 text-center font-semibold text-[#164B35]">
+                    <span className="min-w-5 text-center font-semibold text-forest">
                       {article.quantite}
                     </span>
 
                     <button
                       onClick={() =>
-                        changerQuantite(article.id, article.quantite + 1)
+                        changerQuantite(
+                          article.id,
+                          article.taille || null,
+                          article.quantite + 1
+                        )
                       }
-                      className="font-bold text-[#164B35]"
+                      className="font-bold text-forest"
                     >
                       +
                     </button>
@@ -112,12 +127,12 @@ function Cart() {
                 </div>
 
                 <div className="flex items-center justify-between sm:flex-col sm:items-end">
-                  <p className="font-bold text-[#23865B]">
-                    {(Number(article.prix) * article.quantite).toLocaleString("fr-FR")} FCFA
+                  <p className="font-bold text-emerald">
+                    {(Number(article.prix) * article.quantite).toLocaleString("fr-FR")} {BOUTIQUE.devise}
                   </p>
 
                   <button
-                    onClick={() => retirer(article.id)}
+                    onClick={() => retirer(article.id, article.taille || null)}
                     className="mt-2 text-sm font-medium text-red-500 transition hover:text-red-700"
                   >
                     Supprimer
@@ -128,8 +143,8 @@ function Cart() {
           })}
         </div>
 
-        <div className="rounded-3xl border border-[#DCE9DF] bg-white p-6 shadow-sm lg:sticky lg:top-6">
-          <h2 className="mb-6 text-xl font-bold text-[#164B35]">
+        <div className="rounded-3xl border border-sage bg-white p-6 shadow-sm lg:sticky lg:top-6">
+          <h2 className="mb-6 text-xl font-bold text-forest">
             Résumé de la commande
           </h2>
 
@@ -137,22 +152,22 @@ function Cart() {
             <div className="flex justify-between text-gray-600">
               <span>Sous-total</span>
               <span>
-                {sousTotal.toLocaleString("fr-FR")} FCFA
+                {sousTotal.toLocaleString("fr-FR")} {BOUTIQUE.devise}
               </span>
             </div>
 
             <div className="flex justify-between text-gray-600">
               <span>Livraison</span>
               <span>
-                {fraisLivraison.toLocaleString("fr-FR")} FCFA
+                {fraisLivraison.toLocaleString("fr-FR")} {BOUTIQUE.devise}
               </span>
             </div>
 
-            <div className="border-t border-[#DCE9DF] pt-4">
-              <div className="flex justify-between text-lg font-bold text-[#164B35]">
+            <div className="border-t border-sage pt-4">
+              <div className="flex justify-between text-lg font-bold text-forest">
                 <span>Total</span>
                 <span>
-                  {totalPrix.toLocaleString("fr-FR")} FCFA
+                  {totalPrix.toLocaleString("fr-FR")} {BOUTIQUE.devise}
                 </span>
               </div>
             </div>
@@ -160,21 +175,21 @@ function Cart() {
 
           <Link
             to="/commande"
-            className="mt-7 block rounded-full bg-[#164B35] px-6 py-4 text-center font-semibold text-white transition hover:bg-[#23865B] hover:shadow-lg"
+            className="mt-7 block rounded-full bg-forest px-6 py-4 text-center font-semibold text-white transition hover:bg-emerald hover:shadow-lg"
           >
             Passer la commande →
           </Link>
 
           <Link
             to="/boutique"
-            className="mt-4 block text-center text-sm font-medium text-[#23865B] hover:text-[#164B35]"
+            className="mt-4 block text-center text-sm font-medium text-emerald hover:text-forest"
           >
             Continuer mes achats
           </Link>
 
           <button
             onClick={vider}
-            className="mt-6 w-full border-t border-[#DCE9DF] pt-4 text-sm text-red-500 transition hover:text-red-700"
+            className="mt-6 w-full border-t border-sage pt-4 text-sm text-red-500 transition hover:text-red-700"
           >
             Vider le panier
           </button>

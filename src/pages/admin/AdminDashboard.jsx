@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../supabase.js";
+import { BOUTIQUE } from "../../config";
+import OrdersManagement from "./OrdersManagement";
 
 const formulaireInitial = {
   nom: "",
@@ -8,8 +10,12 @@ const formulaireInitial = {
   categorie: "",
   image: "",
   description: "",
+  tailles: [],
   disponible: true,
 };
+
+const taillesVetements = ["S", "M", "L", "XL", "XXL", "XXXL"];
+const taillesChaussures = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
 
 const inputStyle =
   "w-full rounded-xl border border-gray-200 bg-[#FAFAF5] px-4 py-3 text-sm text-[#202820] outline-none transition focus:border-[#23865B] focus:ring-2 focus:ring-[#23865B]/10";
@@ -68,6 +74,15 @@ function AdminDashboard() {
     }));
   }
 
+  function modifierTaille(taille) {
+    setFormulaire((ancien) => ({
+      ...ancien,
+      tailles: ancien.tailles.includes(taille)
+        ? ancien.tailles.filter((t) => t !== taille)
+        : [...ancien.tailles, taille],
+    }));
+  }
+
   function choisirImage(e) {
     const fichier = e.target.files?.[0];
 
@@ -93,7 +108,10 @@ function AdminDashboard() {
   }
 
   function reinitialiser() {
-    setFormulaire(formulaireInitial);
+    setFormulaire({
+      ...formulaireInitial,
+      tailles: [],
+    });
     setEditionId(null);
     setImageFile(null);
     setImagePreview("");
@@ -184,6 +202,7 @@ function AdminDashboard() {
         categorie: formulaire.categorie.trim(),
         image: imageUrl,
         description: formulaire.description.trim(),
+        tailles: formulaire.tailles,
         disponible: formulaire.disponible,
       };
 
@@ -246,6 +265,9 @@ function AdminDashboard() {
       categorie: produit.categorie || "",
       image: produit.image || "",
       description: produit.description || "",
+      tailles: Array.isArray(produit.tailles)
+        ? produit.tailles
+        : [],
       disponible: produit.disponible,
     });
 
@@ -320,13 +342,11 @@ function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#FAFAF5] -mx-4 -mt-4 px-4 py-6 md:-mx-4 md:px-8 md:py-10">
-
-      {/* En-tête */}
       <header className="mb-8 rounded-2xl bg-[#164B35] p-6 text-white shadow-sm md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-emerald-200">
-              ELIANA SHOP
+              {BOUTIQUE.nom} {BOUTIQUE.suffixe}
             </p>
 
             <h1 className="text-2xl font-bold md:text-3xl">
@@ -347,9 +367,9 @@ function AdminDashboard() {
         </div>
       </header>
 
-      {/* Statistiques */}
-      <section className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        
 
+      <section className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <span className="text-sm font-medium text-gray-500">
@@ -407,8 +427,7 @@ function AdminDashboard() {
           </p>
         </div>
       </section>
-
-      {/* Messages */}
+      <OrdersManagement />
       {message && (
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
           <span className="font-bold">✓</span>
@@ -423,9 +442,7 @@ function AdminDashboard() {
         </div>
       )}
 
-      {/* Formulaire */}
       <section className="mb-10 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-
         <div className="border-b border-gray-100 px-6 py-5 md:px-8">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#23865B]">
             Catalogue
@@ -446,8 +463,6 @@ function AdminDashboard() {
           onSubmit={enregistrerProduit}
           className="space-y-6 p-6 md:p-8"
         >
-
-          {/* Nom */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#202820]">
               Nom du produit *
@@ -463,11 +478,10 @@ function AdminDashboard() {
             />
           </div>
 
-          {/* Prix et catégorie */}
           <div className="grid gap-5 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold text-[#202820]">
-                Prix en FCFA *
+                Prix en {BOUTIQUE.devise} *
               </label>
 
               <input
@@ -499,14 +513,85 @@ function AdminDashboard() {
             </div>
           </div>
 
-          {/* Image */}
+          <div className="rounded-2xl border border-gray-100 bg-[#FAFAF5] p-5">
+            <div className="mb-4">
+              <label className="block text-sm font-semibold text-[#202820]">
+                Tailles disponibles
+              </label>
+
+              <p className="mt-1 text-xs text-gray-500">
+                Cochez toutes les tailles proposées pour ce produit.
+                Vous pouvez laisser cette section vide si le produit n'a pas de taille.
+              </p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <p className="mb-3 text-sm font-semibold text-[#164B35]">
+                  Vêtements
+                </p>
+
+                <div className="flex flex-wrap gap-3">
+                  {taillesVetements.map((taille) => (
+                    <label
+                      key={taille}
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                        formulaire.tailles.includes(taille)
+                          ? "border-[#164B35] bg-[#DCE9DF] text-[#164B35]"
+                          : "border-gray-200 bg-white text-gray-600 hover:border-[#23865B]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formulaire.tailles.includes(taille)}
+                        onChange={() => modifierTaille(taille)}
+                        className="h-4 w-4 accent-[#164B35]"
+                      />
+                      {taille}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-3 text-sm font-semibold text-[#164B35]">
+                  Chaussures
+                </p>
+
+                <div className="flex flex-wrap gap-3">
+                  {taillesChaussures.map((taille) => (
+                    <label
+                      key={taille}
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                        formulaire.tailles.includes(taille)
+                          ? "border-[#164B35] bg-[#DCE9DF] text-[#164B35]"
+                          : "border-gray-200 bg-white text-gray-600 hover:border-[#23865B]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formulaire.tailles.includes(taille)}
+                        onChange={() => modifierTaille(taille)}
+                        className="h-4 w-4 accent-[#164B35]"
+                      />
+                      {taille}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-5 text-xs font-medium text-[#23865B]">
+              {formulaire.tailles.length} taille(s) sélectionnée(s)
+            </p>
+          </div>
+
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#202820]">
               Photo du produit *
             </label>
 
             <div className="rounded-2xl border-2 border-dashed border-[#DCE9DF] bg-[#FAFAF5] p-6 text-center transition hover:border-[#23865B] md:p-8">
-
               <div className="mb-3 text-4xl">📸</div>
 
               <p className="font-semibold text-[#164B35]">
@@ -530,7 +615,6 @@ function AdminDashboard() {
             </div>
           </div>
 
-          {/* Aperçu */}
           {imagePreview && (
             <div>
               <p className="mb-3 text-sm font-semibold text-[#202820]">
@@ -547,7 +631,6 @@ function AdminDashboard() {
             </div>
           )}
 
-          {/* Description */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#202820]">
               Description
@@ -563,7 +646,6 @@ function AdminDashboard() {
             />
           </div>
 
-          {/* Disponibilité */}
           <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#FAFAF5] p-4">
             <input
               type="checkbox"
@@ -583,9 +665,7 @@ function AdminDashboard() {
             </span>
           </label>
 
-          {/* Boutons */}
           <div className="flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row">
-
             <button
               type="submit"
               disabled={uploading}
@@ -612,9 +692,7 @@ function AdminDashboard() {
         </form>
       </section>
 
-      {/* Gestion des produits */}
       <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-
         <div className="border-b border-gray-100 px-6 py-5 md:px-8">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#23865B]">
             Inventaire
@@ -645,12 +723,13 @@ function AdminDashboard() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[750px] text-left">
+            <table className="w-full min-w-[900px] text-left">
               <thead className="bg-[#FAFAF5]">
                 <tr className="text-xs uppercase tracking-wider text-gray-500">
                   <th className="px-5 py-4">Produit</th>
                   <th className="px-5 py-4">Prix</th>
                   <th className="px-5 py-4">Catégorie</th>
+                  <th className="px-5 py-4">Tailles</th>
                   <th className="px-5 py-4">Disponibilité</th>
                   <th className="px-5 py-4">Actions</th>
                 </tr>
@@ -680,11 +759,30 @@ function AdminDashboard() {
                     </td>
 
                     <td className="px-5 py-4 text-sm font-semibold text-[#164B35]">
-                      {Number(produit.prix).toLocaleString("fr-FR")} FCFA
+                      {Number(produit.prix).toLocaleString("fr-FR")} {BOUTIQUE.devise}
                     </td>
 
                     <td className="px-5 py-4 text-sm text-gray-600">
                       {produit.categorie}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      {Array.isArray(produit.tailles) && produit.tailles.length > 0 ? (
+                        <div className="flex max-w-[180px] flex-wrap gap-1">
+                          {produit.tailles.map((taille) => (
+                            <span
+                              key={taille}
+                              className="rounded-md bg-[#DCE9DF] px-2 py-1 text-xs font-semibold text-[#164B35]"
+                            >
+                              {taille}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-gray-400">
+                          Sans taille
+                        </span>
+                      )}
                     </td>
 
                     <td className="px-5 py-4">
@@ -695,9 +793,7 @@ function AdminDashboard() {
                             : "bg-red-50 text-red-600"
                         }`}
                       >
-                        {produit.disponible
-                          ? "Disponible"
-                          : "Épuisé"}
+                        {produit.disponible ? "Disponible" : "Épuisé"}
                       </span>
                     </td>
 
@@ -732,10 +828,9 @@ function AdminDashboard() {
         </div>
       </section>
 
-      {/* Pied de page */}
       <footer className="py-8 text-center">
         <p className="text-xs tracking-wide text-gray-400">
-          ELIANA SHOP · ESPACE ADMINISTRATION
+          {BOUTIQUE.nom.toUpperCase()} {BOUTIQUE.suffixe.toUpperCase()} · ESPACE ADMINISTRATION
         </p>
       </footer>
     </div>

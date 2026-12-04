@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../supabase";
 import ProductCard from "../components/ProductCard";
+import { BOUTIQUE } from "../config";
 
 function Home() {
   const carouselRef = useRef(null);
@@ -83,30 +84,27 @@ function Home() {
   }, [products.length]);
 
   return (
-    <div className="bg-[#FAFAF5]">
-      <section className="relative my-8 overflow-hidden rounded-3xl bg-linear-to-br from-[#164B35] via-[#1D6847] to-[#23865B] px-6 py-20 text-white md:px-16 md:py-28">
+    <div className="bg-cream">
+      <section className="relative my-8 overflow-hidden rounded-3xl bg-linear-to-br from-forest via-emerald to-forest px-6 py-20 text-white md:px-16 md:py-28">
         <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-300/10 blur-3xl" />
+        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
 
         <div className="relative z-10 max-w-2xl">
-          <p className="mb-5 text-sm font-semibold uppercase tracking-[0.3em] text-emerald-200">
-            Élégance • Style • Authenticité
+          <p className="mb-5 text-sm font-semibold uppercase tracking-[0.3em] text-white/70">
+            {BOUTIQUE.nom} {BOUTIQUE.suffixe}
           </p>
 
           <h1 className="mb-6 text-4xl font-bold leading-tight md:text-6xl">
-            Votre style,
-            <br />
-            votre identité.
+            {BOUTIQUE.slogan}
           </h1>
 
           <p className="mb-9 max-w-lg text-base leading-relaxed text-white/80 md:text-lg">
-            Découvrez notre sélection de vêtements et accessoires
-            pour affirmer votre style avec élégance au quotidien.
+            {BOUTIQUE.description}
           </p>
 
           <Link
             to="/boutique"
-            className="inline-block rounded-full bg-white px-8 py-4 font-semibold text-[#164B35] transition duration-300 hover:bg-[#DCE9DF] hover:shadow-xl"
+            className="inline-block rounded-full bg-white px-8 py-4 font-semibold text-forest transition duration-300 hover:bg-sage hover:shadow-xl"
           >
             Découvrir la boutique →
           </Link>
@@ -114,12 +112,12 @@ function Home() {
       </section>
 
       <section className="py-10 text-center">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#23865B]">
-          Bienvenue chez Eliana Shop
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-emerald">
+          Bienvenue chez {BOUTIQUE.nom} {BOUTIQUE.suffixe}
         </p>
 
-        <h2 className="text-3xl font-bold text-[#164B35] md:text-4xl">
-          L'élégance à portée de main
+        <h2 className="text-3xl font-bold text-forest md:text-4xl">
+          Découvrez notre univers
         </h2>
 
         <p className="mx-auto mt-4 max-w-2xl text-gray-600">
@@ -131,25 +129,25 @@ function Home() {
       <section className="py-10">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-[#23865B]">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald">
               Notre sélection
             </p>
 
-            <h2 className="text-2xl font-bold text-[#164B35] md:text-3xl">
+            <h2 className="text-2xl font-bold text-forest md:text-3xl">
               Produits à la une
             </h2>
           </div>
 
           <Link
             to="/boutique"
-            className="hidden font-semibold text-[#23865B] transition hover:text-[#164B35] sm:block"
+            className="hidden font-semibold text-emerald transition hover:text-forest sm:block"
           >
             Tout découvrir →
           </Link>
         </div>
 
         {loading ? (
-          <p className="py-10 text-center text-[#164B35]">
+          <p className="py-10 text-center text-forest">
             Chargement de nos produits...
           </p>
         ) : erreur ? (
@@ -162,7 +160,7 @@ function Home() {
               type="button"
               onClick={() => defiler(-1)}
               aria-label="Produits précédents"
-              className="absolute -left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#164B35] shadow-lg transition hover:bg-[#164B35] hover:text-white md:flex"
+              className="absolute -left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-forest shadow-lg transition hover:bg-forest hover:text-white md:flex"
             >
               &#10094;
             </button>
@@ -189,7 +187,7 @@ function Home() {
               type="button"
               onClick={() => defiler(1)}
               aria-label="Produits suivants"
-              className="absolute -right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#164B35] shadow-lg transition hover:bg-[#164B35] hover:text-white md:flex"
+              className="absolute -right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-forest shadow-lg transition hover:bg-forest hover:text-white md:flex"
             >
               &#10095;
             </button>
@@ -203,17 +201,17 @@ function Home() {
         <div className="mt-6 text-center sm:hidden">
           <Link
             to="/boutique"
-            className="inline-block rounded-full bg-[#164B35] px-7 py-3 font-semibold text-white transition hover:bg-[#23865B]"
+            className="inline-block rounded-full bg-forest px-7 py-3 font-semibold text-white transition hover:bg-emerald"
           >
             Voir tous les produits
           </Link>
         </div>
       </section>
 
-      <section className="my-12 grid gap-6 rounded-3xl bg-[#DCE9DF] p-8 text-center md:grid-cols-3 md:p-12">
+      <section className="my-12 grid gap-6 rounded-3xl bg-sage p-8 text-center md:grid-cols-3 md:p-12">
         <div>
           <div className="mb-3 text-3xl">✦</div>
-          <h3 className="font-bold text-[#164B35]">
+          <h3 className="font-bold text-forest">
             Style et élégance
           </h3>
           <p className="mt-2 text-sm text-gray-600">
@@ -223,7 +221,7 @@ function Home() {
 
         <div>
           <div className="mb-3 text-3xl">♡</div>
-          <h3 className="font-bold text-[#164B35]">
+          <h3 className="font-bold text-forest">
             Service client
           </h3>
           <p className="mt-2 text-sm text-gray-600">
@@ -233,7 +231,7 @@ function Home() {
 
         <div>
           <div className="mb-3 text-3xl">✓</div>
-          <h3 className="font-bold text-[#164B35]">
+          <h3 className="font-bold text-forest">
             Commande facile
           </h3>
           <p className="mt-2 text-sm text-gray-600">

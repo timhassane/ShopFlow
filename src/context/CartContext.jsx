@@ -16,6 +16,10 @@ function chargerPanier() {
   }
 }
 
+function memeArticle(article, id, taille) {
+  return article.id === id && (article.taille || null) === taille;
+}
+
 export function CartProvider({ children }) {
   const [panier, setPanier] = useState(chargerPanier);
 
@@ -25,13 +29,22 @@ export function CartProvider({ children }) {
 
   function ajouter(produit, quantite = 1) {
     if (!produit.disponible) return;
+
+    const taille = produit.taille || null;
+
     setPanier((prev) => {
-      const existe = prev.find((a) => a.id === produit.id);
+      const existe = prev.find((article) =>
+        memeArticle(article, produit.id, taille)
+      );
+
       if (existe) {
-        return prev.map((a) =>
-          a.id === produit.id ? { ...a, quantite: a.quantite + quantite } : a
+        return prev.map((article) =>
+          memeArticle(article, produit.id, taille)
+            ? { ...article, quantite: article.quantite + quantite }
+            : article
         );
       }
+
       return [
         ...prev,
         {
@@ -39,23 +52,31 @@ export function CartProvider({ children }) {
           nom: produit.nom,
           prix: produit.prix,
           image: produit.image,
+          taille,
           quantite,
         },
       ];
     });
   }
 
-  function retirer(id) {
-    setPanier((prev) => prev.filter((a) => a.id !== id));
+  function retirer(id, taille = null) {
+    setPanier((prev) =>
+      prev.filter((article) => !memeArticle(article, id, taille))
+    );
   }
 
-  function changerQuantite(id, quantite) {
+  function changerQuantite(id, taille, quantite) {
     if (quantite < 1) {
-      retirer(id);
+      retirer(id, taille);
       return;
     }
+
     setPanier((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, quantite } : a))
+      prev.map((article) =>
+        memeArticle(article, id, taille)
+          ? { ...article, quantite }
+          : article
+      )
     );
   }
 
@@ -63,16 +84,31 @@ export function CartProvider({ children }) {
     setPanier([]);
   }
 
-  const totalArticles = panier.reduce((somme, a) => somme + a.quantite, 0);
-  const sousTotal = panier.reduce((somme, a) => somme + a.prix * a.quantite, 0);
+  const totalArticles = panier.reduce(
+    (somme, article) => somme + article.quantite,
+    0
+  );
+
+  const sousTotal = panier.reduce(
+    (somme, article) => somme + article.prix * article.quantite,
+    0
+  );
+
   const fraisLivraison = panier.length === 0 ? 0 : FRAIS_LIVRAISON;
   const totalPrix = sousTotal + fraisLivraison;
 
   return (
     <CartContext.Provider
       value={{
-        panier, ajouter, retirer, changerQuantite, vider,
-        totalArticles, sousTotal, fraisLivraison, totalPrix,
+        panier,
+        ajouter,
+        retirer,
+        changerQuantite,
+        vider,
+        totalArticles,
+        sousTotal,
+        fraisLivraison,
+        totalPrix,
       }}
     >
       {children}

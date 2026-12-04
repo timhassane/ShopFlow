@@ -1,18 +1,25 @@
-export const NUMERO_VENDEUR = "2250506804174";
+import { BOUTIQUE } from "../config";
 
 export function formaterPrix(montant) {
-  return montant.toLocaleString("fr-FR") + " FCFA";
+  return montant.toLocaleString("fr-FR") + ` ${BOUTIQUE.devise}`;
 }
 
 export function genererMessage(panier, montants, client) {
   const { sousTotal, fraisLivraison, totalPrix } = montants;
 
   const lignes = panier
-    .map((a) => `- ${a.nom} x${a.quantite} : ${formaterPrix(a.prix * a.quantite)}`)
-    .join("\n");
+    .map((a) => {
+      return (
+        `- ${a.nom}` +
+        (a.taille ? ` (Taille : ${a.taille})` : "") +
+        ` x${a.quantite} : ${formaterPrix(a.prix * a.quantite)}\n` +
+        `  Photo : ${a.image}`
+      );
+    })
+    .join("\n\n");
 
   let message =
-    `Bonjour, je souhaite passer commande :\n\n` +
+    `Bonjour, je souhaite passer commande chez ${BOUTIQUE.nom} ${BOUTIQUE.suffixe} :\n\n` +
     `${lignes}\n\n` +
     `Sous-total : ${formaterPrix(sousTotal)}\n` +
     `Livraison : ${formaterPrix(fraisLivraison)}\n` +
@@ -29,5 +36,5 @@ export function genererMessage(panier, montants, client) {
 }
 
 export function genererLien(message) {
-  return `https://wa.me/${NUMERO_VENDEUR}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${BOUTIQUE.whatsapp}?text=${encodeURIComponent(message)}`;
 }

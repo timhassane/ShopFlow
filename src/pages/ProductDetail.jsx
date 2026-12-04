@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../../supabase.js";
 import { useCart } from "../context/CartContext";
+import { BOUTIQUE } from "../config";
 
 function ProductDetail() {
   const { id } = useParams();
@@ -10,9 +11,17 @@ function ProductDetail() {
   const [produit, setProduit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erreur, setErreur] = useState(null);
+  const [tailleSelectionnee, setTailleSelectionnee] = useState("");
+  const [messageTaille, setMessageTaille] = useState("");
 
   useEffect(() => {
     async function chargerProduit() {
+      setLoading(true);
+      setErreur(null);
+      setProduit(null);
+      setTailleSelectionnee("");
+      setMessageTaille("");
+
       const { data, error } = await supabase
         .from("products")
         .select("*")
@@ -37,10 +46,28 @@ function ProductDetail() {
       : `/${produit.image.replace(/^\/+/, "")}`
     : "/images/default.jpg";
 
+  const tailles = Array.isArray(produit?.tailles)
+    ? produit.tailles
+    : [];
+
+  function ajouterAuPanier() {
+    if (tailles.length > 0 && !tailleSelectionnee) {
+      setMessageTaille("Veuillez sélectionner une taille avant de continuer.");
+      return;
+    }
+
+    ajouter({
+      ...produit,
+      taille: tailleSelectionnee || null,
+    });
+
+    setMessageTaille("");
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
-        <p className="font-medium text-[#164B35]">
+        <p className="font-medium text-forest">
           Chargement du produit...
         </p>
       </div>
@@ -50,13 +77,15 @@ function ProductDetail() {
   if (erreur || !produit) {
     return (
       <div className="my-20 text-center">
-        <h2 className="mb-4 text-2xl font-bold text-[#164B35]">
-          {erreur ? "Impossible de charger ce produit." : "Produit introuvable."}
+        <h2 className="mb-4 text-2xl font-bold text-forest">
+          {erreur
+            ? "Impossible de charger ce produit."
+            : "Produit introuvable."}
         </h2>
 
         <Link
           to="/boutique"
-          className="inline-block rounded-full bg-[#164B35] px-6 py-3 font-semibold text-white hover:bg-[#23865B]"
+          className="inline-block rounded-full bg-forest px-6 py-3 font-semibold text-white hover:bg-emerald"
         >
           Retour à la boutique
         </Link>
@@ -65,18 +94,16 @@ function ProductDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5] py-8">
-
+    <div className="min-h-screen bg-cream py-8">
       <Link
         to="/boutique"
-        className="mb-8 inline-flex items-center gap-2 font-medium text-[#23865B] transition hover:text-[#164B35]"
+        className="mb-8 inline-flex items-center gap-2 font-medium text-emerald transition hover:text-forest"
       >
         ← Retour à la boutique
       </Link>
 
       <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
-
-        <div className="relative overflow-hidden rounded-3xl bg-[#DCE9DF]">
+        <div className="relative overflow-hidden rounded-3xl bg-sage">
           <img
             src={imageProduit}
             alt={produit.nom}
@@ -96,38 +123,75 @@ function ProductDetail() {
         </div>
 
         <div className="py-4 md:py-8">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-[#23865B]">
-            {produit.categorie || "Collection Eliana Shop"}
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-emerald">
+            {produit.categorie || `${BOUTIQUE.nom} ${BOUTIQUE.suffixe}`}
           </p>
 
-          <h1 className="text-3xl font-bold leading-tight text-[#164B35] md:text-5xl">
+          <h1 className="text-3xl font-bold leading-tight text-forest md:text-5xl">
             {produit.nom}
           </h1>
 
-          <div className="my-7 h-px bg-[#DCE9DF]"></div>
+          <div className="my-7 h-px bg-sage" />
 
-          <p className="text-3xl font-bold text-[#23865B]">
-            {Number(produit.prix).toLocaleString("fr-FR")} FCFA
+          <p className="text-3xl font-bold text-emerald">
+            {Number(produit.prix).toLocaleString("fr-FR")} {BOUTIQUE.devise}
           </p>
 
           <div className="my-8">
-            <h2 className="mb-3 text-lg font-bold text-[#164B35]">
+            <h2 className="mb-3 text-lg font-bold text-forest">
               Description
             </h2>
 
             <p className="leading-relaxed text-gray-600">
-              {produit.description || "Aucune description disponible pour cet article."}
+              {produit.description ||
+                "Aucune description disponible pour cet article."}
             </p>
           </div>
 
-          <div className="mb-8 rounded-2xl bg-[#DCE9DF]/60 p-5">
-            <p className="font-semibold text-[#164B35]">
+          {tailles.length > 0 && (
+            <div className="mb-8">
+              <h2 className="mb-4 text-lg font-bold text-forest">
+                Choisissez votre taille
+              </h2>
+
+              <div className="flex flex-wrap gap-3">
+                {tailles.map((taille) => (
+                  <button
+                    key={taille}
+                    type="button"
+                    onClick={() => {
+                      setTailleSelectionnee(taille);
+                      setMessageTaille("");
+                    }}
+                    className={`min-w-12 rounded-xl border px-4 py-3 font-semibold transition ${
+                      tailleSelectionnee === taille
+                        ? "border-forest bg-forest text-white"
+                        : "border-sage bg-white text-forest hover:border-emerald"
+                    }`}
+                  >
+                    {taille}
+                  </button>
+                ))}
+              </div>
+
+              {messageTaille && (
+                <p className="mt-3 text-sm font-medium text-red-600">
+                  {messageTaille}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="mb-8 rounded-2xl bg-sage/60 p-5">
+            <p className="font-semibold text-forest">
               Disponibilité
             </p>
 
-            <p className={`mt-2 text-sm font-medium ${
-              produit.disponible ? "text-[#23865B]" : "text-red-600"
-            }`}>
+            <p
+              className={`mt-2 text-sm font-medium ${
+                produit.disponible ? "text-emerald" : "text-red-600"
+              }`}
+            >
               {produit.disponible
                 ? "✓ Disponible"
                 : "✕ Actuellement indisponible"}
@@ -135,11 +199,11 @@ function ProductDetail() {
           </div>
 
           <button
-            onClick={() => ajouter(produit)}
+            onClick={ajouterAuPanier}
             disabled={!produit.disponible}
             className={`w-full rounded-full px-8 py-4 font-semibold transition duration-300 ${
               produit.disponible
-                ? "bg-[#164B35] text-white hover:bg-[#23865B] hover:shadow-lg"
+                ? "bg-forest text-white hover:bg-emerald hover:shadow-lg"
                 : "cursor-not-allowed bg-gray-200 text-gray-500"
             }`}
           >
@@ -149,7 +213,7 @@ function ProductDetail() {
           </button>
 
           <p className="mt-5 text-center text-sm text-gray-500">
-            Merci de faire confiance à Eliana Shop.
+            Merci de faire confiance à {BOUTIQUE.nom} {BOUTIQUE.suffixe}.
           </p>
         </div>
       </div>

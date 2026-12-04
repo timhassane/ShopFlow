@@ -1,7 +1,10 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { formaterPrix, genererMessage, genererLien } from "../utils/whatsapp";
+import { BOUTIQUE } from "../config";
+import { supabase } from "../../supabase.js";
 
 function Checkout() {
   const { panier, sousTotal, fraisLivraison, totalPrix, vider } = useCart();
@@ -15,15 +18,17 @@ function Checkout() {
   });
 
   const [erreurs, setErreurs] = useState({});
+  const [erreurEnvoi, setErreurEnvoi] = useState("");
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
   if (panier.length === 0) {
     return (
       <div className="flex min-h-96 flex-col items-center justify-center text-center">
-        <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-[#DCE9DF] text-4xl text-[#164B35]">
+        <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-sage text-4xl text-forest">
           ♡
         </div>
 
-        <h2 className="mb-3 text-2xl font-bold text-[#164B35]">
+        <h2 className="mb-3 text-2xl font-bold text-forest">
           Votre panier est vide
         </h2>
 
@@ -33,7 +38,7 @@ function Checkout() {
 
         <Link
           to="/boutique"
-          className="rounded-full bg-[#164B35] px-8 py-3 font-semibold text-white hover:bg-[#23865B]"
+          className="rounded-full bg-forest px-8 py-3 font-semibold text-white hover:bg-emerald"
         >
           Retour à la boutique
         </Link>
@@ -65,8 +70,12 @@ function Checkout() {
     return nouvelles;
   }
 
-  function envoyer(e) {
+  async function envoyer(e) {
     e.preventDefault();
+
+    if (envoiEnCours) return;
+
+    setErreurEnvoi("");
 
     const nouvelles = valider();
     setErreurs(nouvelles);
@@ -81,21 +90,72 @@ function Checkout() {
 
     const lien = genererLien(message);
 
-    window.open(lien, "_blank");
-    vider();
-    navigate("/confirmation", { state: { lien } });
+    const fenetre = window.open("about:blank", "_blank");
+
+    if (!fenetre) {
+      setErreurEnvoi(
+        "Impossible d'ouvrir WhatsApp. Autorisez les fenêtres pop-up dans votre navigateur et réessayez."
+      );
+      return;
+    }
+
+    setEnvoiEnCours(true);
+
+    try {
+      const articles = panier.map((article) => ({
+        id: article.id,
+        nom: article.nom,
+        prix: Number(article.prix),
+        image: article.image || "",
+        taille: article.taille || null,
+        quantite: Number(article.quantite),
+        total: Number(article.prix) * Number(article.quantite),
+      }));
+
+      const { error } = await supabase.from("orders").insert({
+        client_nom: client.nom.trim(),
+        client_telephone: client.telephone.trim(),
+        client_adresse: client.adresse.trim(),
+        client_remarques: client.remarques.trim(),
+        articles,
+        sous_total: sousTotal,
+        frais_livraison: fraisLivraison,
+        total: totalPrix,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      fenetre.location.href = lien;
+
+      vider();
+
+      navigate("/confirmation", { state: { lien } });
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement de la commande :", error);
+
+      fenetre.close();
+
+      setErreurEnvoi(
+        "Une erreur est survenue lors de l'enregistrement de votre commande. Vérifiez votre connexion et réessayez."
+      );
+    } finally {
+      setEnvoiEnCours(false);
+    }
   }
 
-  const classeChamp = "w-full rounded-xl border border-[#DCE9DF] bg-[#FAFAF5] px-4 py-3 outline-none transition focus:border-[#23865B] focus:ring-2 focus:ring-[#23865B]/10";
+  const classeChamp =
+    "w-full rounded-xl border border-sage bg-cream px-4 py-3 outline-none transition focus:border-emerald focus:ring-2 focus:ring-emerald/10";
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5] py-8">
+    <div className="min-h-screen bg-cream py-8">
       <div className="mb-10">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-[#23865B]">
-          Eliana Shop
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-emerald">
+          {BOUTIQUE.nom} {BOUTIQUE.suffixe}
         </p>
 
-        <h1 className="text-3xl font-bold text-[#164B35] md:text-4xl">
+        <h1 className="text-3xl font-bold text-forest md:text-4xl">
           Finaliser ma commande
         </h1>
 
@@ -107,11 +167,11 @@ function Checkout() {
       <div className="grid items-start gap-8 lg:grid-cols-3">
         <form
           onSubmit={envoyer}
-          className="space-y-6 rounded-3xl border border-[#DCE9DF] bg-white p-6 shadow-sm md:p-8 lg:col-span-2"
+          className="space-y-6 rounded-3xl border border-sage bg-white p-6 shadow-sm md:p-8 lg:col-span-2"
           noValidate
         >
           <div>
-            <h2 className="text-xl font-bold text-[#164B35]">
+            <h2 className="text-xl font-bold text-forest">
               Informations personnelles
             </h2>
 
@@ -121,7 +181,10 @@ function Checkout() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#164B35]" htmlFor="nom">
+            <label
+              className="mb-2 block text-sm font-semibold text-forest"
+              htmlFor="nom"
+            >
               Nom complet *
             </label>
 
@@ -140,7 +203,10 @@ function Checkout() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#164B35]" htmlFor="telephone">
+            <label
+              className="mb-2 block text-sm font-semibold text-forest"
+              htmlFor="telephone"
+            >
               Numéro de téléphone *
             </label>
 
@@ -155,12 +221,17 @@ function Checkout() {
             />
 
             {erreurs.telephone && (
-              <p className="mt-2 text-sm text-red-600">{erreurs.telephone}</p>
+              <p className="mt-2 text-sm text-red-600">
+                {erreurs.telephone}
+              </p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#164B35]" htmlFor="adresse">
+            <label
+              className="mb-2 block text-sm font-semibold text-forest"
+              htmlFor="adresse"
+            >
               Adresse de livraison *
             </label>
 
@@ -174,12 +245,17 @@ function Checkout() {
             />
 
             {erreurs.adresse && (
-              <p className="mt-2 text-sm text-red-600">{erreurs.adresse}</p>
+              <p className="mt-2 text-sm text-red-600">
+                {erreurs.adresse}
+              </p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#164B35]" htmlFor="remarques">
+            <label
+              className="mb-2 block text-sm font-semibold text-forest"
+              htmlFor="remarques"
+            >
               Remarques (facultatif)
             </label>
 
@@ -196,36 +272,78 @@ function Checkout() {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#164B35] px-6 py-4 font-semibold text-white transition duration-300 hover:bg-[#23865B] hover:shadow-lg"
+            disabled={envoiEnCours}
+            className="w-full rounded-full bg-forest px-6 py-4 font-semibold text-white transition duration-300 hover:bg-emerald hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Confirmer ma commande via WhatsApp →
+            {envoiEnCours
+              ? "Enregistrement de la commande..."
+              : "Confirmer ma commande via WhatsApp →"}
           </button>
 
+          {erreurEnvoi && (
+            <p className="rounded-xl bg-red-50 p-4 text-center text-sm font-medium text-red-600">
+              {erreurEnvoi}
+            </p>
+          )}
+
           <p className="text-center text-xs text-gray-500">
-            Vous serez redirigé vers WhatsApp pour envoyer votre commande.
+            Votre commande sera enregistrée avant votre redirection vers
+            WhatsApp. Vous devrez ensuite envoyer le message.
           </p>
         </form>
 
-        <div className="rounded-3xl border border-[#DCE9DF] bg-white p-6 shadow-sm lg:sticky lg:top-6">
-          <h2 className="mb-6 text-xl font-bold text-[#164B35]">
+        <div className="rounded-3xl border border-sage bg-white p-6 shadow-sm lg:sticky lg:top-6">
+          <h2 className="mb-6 text-xl font-bold text-forest">
             Résumé de la commande
           </h2>
 
-          <div className="space-y-4">
-            {panier.map((a) => (
-              <div key={a.id} className="flex justify-between gap-3 text-sm">
-                <span className="text-gray-600">
-                  {a.nom} × {a.quantite}
-                </span>
+          <div className="space-y-5">
+            {panier.map((a) => {
+              const image = a.image
+                ? a.image.startsWith("http")
+                  ? a.image
+                  : `/${a.image.replace(/^\/+/, "")}`
+                : "/images/default.jpg";
 
-                <span className="whitespace-nowrap font-medium text-[#164B35]">
-                  {formaterPrix(a.prix * a.quantite)}
-                </span>
-              </div>
-            ))}
+              return (
+                <div
+                  key={`${a.id}-${a.taille || "sans-taille"}`}
+                  className="flex items-center gap-3"
+                >
+                  <img
+                    src={image}
+                    alt={a.nom}
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/default.jpg";
+                    }}
+                    className="h-20 w-20 shrink-0 rounded-xl border border-sage object-cover"
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className="line-clamp-2 font-semibold text-forest">
+                      {a.nom}
+                    </h3>
+
+                    {a.taille && (
+                      <p className="mt-1 text-sm font-semibold text-emerald">
+                        Taille : {a.taille}
+                      </p>
+                    )}
+
+                    <p className="mt-1 text-sm text-gray-500">
+                      Quantité : {a.quantite}
+                    </p>
+
+                    <p className="mt-1 text-sm font-bold text-emerald">
+                      {formaterPrix(a.prix * a.quantite)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="my-6 space-y-3 border-t border-[#DCE9DF] pt-5 text-sm">
+          <div className="my-6 space-y-3 border-t border-sage pt-5 text-sm">
             <div className="flex justify-between text-gray-600">
               <span>Sous-total</span>
               <span>{formaterPrix(sousTotal)}</span>
@@ -237,20 +355,20 @@ function Checkout() {
             </div>
           </div>
 
-          <div className="border-t border-[#DCE9DF] pt-5">
-            <div className="flex justify-between gap-3 text-lg font-bold text-[#164B35]">
+          <div className="border-t border-sage pt-5">
+            <div className="flex justify-between gap-3 text-lg font-bold text-forest">
               <span>Total</span>
               <span>{formaterPrix(totalPrix)}</span>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-[#DCE9DF]/60 p-4">
-            <p className="text-sm font-semibold text-[#164B35]">
-              ♡ Merci de choisir Eliana Shop
+          <div className="mt-6 rounded-2xl bg-sage/60 p-4">
+            <p className="text-sm font-semibold text-forest">
+              ♡ Merci de choisir {BOUTIQUE.nom} {BOUTIQUE.suffixe}
             </p>
 
             <p className="mt-1 text-xs text-gray-600">
-              Nous sommes ravis de vous accompagner dans vos achats.
+              {BOUTIQUE.slogan}.
             </p>
           </div>
         </div>
