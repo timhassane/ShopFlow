@@ -2,7 +2,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
-import { formaterPrix, genererMessage, genererLien } from "../utils/whatsapp";
+import {
+  formaterPrix,
+  genererMessage,
+  genererLien,
+} from "../utils/whatsapp";
 import { BOUTIQUE } from "../config";
 import { supabase } from "../../supabase.js";
 
@@ -47,7 +51,16 @@ function Checkout() {
   }
 
   function modifier(e) {
-    setClient({ ...client, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    if (name === "telephone") {
+      const numero = value.replace(/\D/g, "").slice(0, 10);
+
+      setClient({ ...client, telephone: numero });
+      return;
+    }
+
+    setClient({ ...client, [name]: value });
   }
 
   function valider() {
@@ -57,10 +70,9 @@ function Checkout() {
       nouvelles.nom = "Veuillez saisir votre nom.";
     }
 
-    const tel = client.telephone.replace(/[\s.-]/g, "");
-
-    if (!/^\+?\d{8,15}$/.test(tel)) {
-      nouvelles.telephone = "Numéro invalide (8 à 15 chiffres).";
+    if (!/^\d{10}$/.test(client.telephone)) {
+      nouvelles.telephone =
+        "Le numéro doit contenir exactement 10 chiffres après +225.";
     }
 
     if (client.adresse.trim().length < 5) {
@@ -82,14 +94,6 @@ function Checkout() {
 
     if (Object.keys(nouvelles).length > 0) return;
 
-    const message = genererMessage(
-      panier,
-      { sousTotal, fraisLivraison, totalPrix },
-      client
-    );
-
-    const lien = genererLien(message);
-
     const fenetre = window.open("about:blank", "_blank");
 
     if (!fenetre) {
@@ -102,43 +106,77 @@ function Checkout() {
     setEnvoiEnCours(true);
 
     try {
+      const telephoneComplet = `+225${client.telephone}`;
+
+      // Préparer les articles sans transmettre leurs prix.
       const articles = panier.map((article) => ({
         id: article.id,
-        nom: article.nom,
-        prix: Number(article.prix),
-        image: article.image || "",
         taille: article.taille || null,
         quantite: Number(article.quantite),
-        total: Number(article.prix) * Number(article.quantite),
       }));
 
-      const { error } = await supabase.from("orders").insert({
-        client_nom: client.nom.trim(),
-        client_telephone: client.telephone.trim(),
-        client_adresse: client.adresse.trim(),
-        client_remarques: client.remarques.trim(),
-        articles,
-        sous_total: sousTotal,
-        frais_livraison: fraisLivraison,
-        total: totalPrix,
-      });
+      // Appeler la fonction sécurisée Supabase.
+      const { data, error } = await supabase.functions.invoke(
+        "create-order",
+        {
+          body: {
+            client: {
+              nom: client.nom.trim(),
+              telephone: telephoneComplet,
+              adresse: client.adresse.trim(),
+              remarques: client.remarques.trim(),
+            },
+            articles,
+          },
+        }
+      );
 
       if (error) {
         throw error;
       }
 
+      if (!data || !data.succes) {
+        throw new Error(
+          data?.erreur || "La commande n'a pas pu être enregistrée."
+        );
+      }
+
+      // Construire le message WhatsApp avec les données vérifiées.
+      const message = genererMessage(
+        data.articles,
+        {
+          sousTotal: data.sousTotal,
+          fraisLivraison: data.fraisLivraison,
+          totalPrix: data.total,
+        },
+        {
+          ...client,
+          telephone: telephoneComplet,
+        }
+      );
+
+      const lien = genererLien(message);
+
       fenetre.location.href = lien;
 
       vider();
 
-      navigate("/confirmation", { state: { lien } });
+      navigate("/confirmation", {
+        state: {
+          lien,
+          commandeId: data.commandeId,
+        },
+      });
     } catch (error) {
-      console.error("Erreur lors de l'enregistrement de la commande :", error);
+      console.error(
+        "Erreur lors de la création de la commande :",
+        error
+      );
 
       fenetre.close();
 
       setErreurEnvoi(
-        "Une erreur est survenue lors de l'enregistrement de votre commande. Vérifiez votre connexion et réessayez."
+        "Impossible d'enregistrer votre commande. Vérifiez votre connexion et réessayez."
       );
     } finally {
       setEnvoiEnCours(false);
@@ -198,7 +236,9 @@ function Checkout() {
             />
 
             {erreurs.nom && (
-              <p className="mt-2 text-sm text-red-600">{erreurs.nom}</p>
+              <p className="mt-2 text-sm text-red-600">
+                {erreurs.nom}
+              </p>
             )}
           </div>
 
@@ -210,15 +250,23 @@ function Checkout() {
               Numéro de téléphone *
             </label>
 
-            <input
-              id="telephone"
-              name="telephone"
-              type="tel"
-              value={client.telephone}
-              onChange={modifier}
-              placeholder="07 12 34 56 78"
-              className={classeChamp}
-            />
+            <div className="flex">
+              <span className="flex items-center rounded-l-xl border border-r-0 border-sage bg-gray-100 px-4 font-semibold text-forest">
+                +225
+              </span>
+
+              <input
+                id="telephone"
+                name="telephone"
+                type="tel"
+                inputMode="numeric"
+                value={client.telephone}
+                onChange={modifier}
+                maxLength={10}
+                placeholder="07 12 34 56 78"
+                className={`${classeChamp} rounded-l-none`}
+              />
+            </div>
 
             {erreurs.telephone && (
               <p className="mt-2 text-sm text-red-600">

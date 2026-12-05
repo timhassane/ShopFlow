@@ -158,7 +158,7 @@ function OrdersManagement() {
     }
 
     if (telephone.startsWith("0")) {
-      telephone = `225${telephone.slice(1)}`;
+      telephone = `225${telephone.slice(0)}`;
     } else if (!telephone.startsWith("225")) {
       telephone = `225${telephone}`;
     }
@@ -226,11 +226,11 @@ Merci pour votre confiance !`;
     <section className="mb-10 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 px-6 py-5 md:px-8">
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#23865B]">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--boutique-secondaire)]">
             Ventes
           </p>
 
-          <h2 className="text-xl font-bold text-[#164B35] md:text-2xl">
+          <h2 className="text-xl font-bold text-[var(--boutique-principale)] md:text-2xl">
             Gestion des commandes
           </h2>
 
@@ -242,16 +242,18 @@ Merci pour votre confiance !`;
         <button
           onClick={chargerCommandes}
           disabled={loading}
-          className="rounded-xl border border-[#DCE9DF] px-4 py-2.5 text-sm font-semibold text-[#164B35] transition hover:bg-[#DCE9DF] disabled:opacity-50"
+          className="rounded-xl border border-[var(--boutique-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--boutique-principale)] transition hover:bg-[var(--boutique-accent)] disabled:opacity-50"
         >
           {loading ? "Chargement..." : "Actualiser ↻"}
         </button>
       </div>
 
       <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4 md:px-8">
-        <div className="rounded-xl bg-[#DCE9DF] p-4">
-          <p className="text-sm text-[#164B35]">Total commandes</p>
-          <p className="mt-2 text-2xl font-bold text-[#164B35]">
+        <div className="rounded-xl bg-[var(--boutique-accent)] p-4">
+          <p className="text-sm text-[var(--boutique-principale)]">
+            Total commandes
+          </p>
+          <p className="mt-2 text-2xl font-bold text-[var(--boutique-principale)]">
             {commandes.length}
           </p>
         </div>
@@ -294,7 +296,7 @@ Merci pour votre confiance !`;
 
       <div className="grid gap-3 border-t border-gray-100 px-6 py-5 md:grid-cols-2 md:px-8">
         <div>
-          <label className="mb-2 block text-sm font-semibold text-[#164B35]">
+          <label className="mb-2 block text-sm font-semibold text-[var(--boutique-principale)]">
             Rechercher une commande
           </label>
 
@@ -303,19 +305,19 @@ Merci pour votre confiance !`;
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
             placeholder="Nom, téléphone ou numéro..."
-            className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#23865B]"
+            className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[var(--boutique-secondaire)]"
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-[#164B35]">
+          <label className="mb-2 block text-sm font-semibold text-[var(--boutique-principale)]">
             Filtrer par statut
           </label>
 
           <select
             value={filtreStatut}
             onChange={(e) => setFiltreStatut(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#23865B]"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--boutique-secondaire)]"
           >
             <option value="Toutes">Toutes les commandes</option>
 
@@ -335,7 +337,7 @@ Merci pour votre confiance !`;
       ) : commandesFiltrees.length === 0 ? (
         <div className="p-10 text-center">
           <p className="mb-3 text-4xl">📦</p>
-          <p className="font-semibold text-[#164B35]">
+          <p className="font-semibold text-[var(--boutique-principale)]">
             Aucune commande trouvée
           </p>
           <p className="mt-1 text-sm text-gray-500">
@@ -347,7 +349,7 @@ Merci pour votre confiance !`;
           {commandesFiltrees.map((commande) => (
             <article
               key={commande.id}
-              className="rounded-2xl border border-gray-100 p-5 transition hover:border-[#DCE9DF]"
+              className="rounded-2xl border border-gray-100 p-5 transition hover:border-[var(--boutique-accent)]"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -355,7 +357,7 @@ Merci pour votre confiance !`;
                     Commande #{commande.id}
                   </p>
 
-                  <h3 className="mt-2 font-bold text-[#164B35]">
+                  <h3 className="mt-2 font-bold text-[var(--boutique-principale)]">
                     {commande.client_nom}
                   </h3>
 
@@ -392,7 +394,7 @@ Merci pour votre confiance !`;
                   <p className="text-xs text-gray-400">
                     Montant total
                   </p>
-                  <p className="mt-1 text-lg font-bold text-[#164B35]">
+                  <p className="mt-1 text-lg font-bold text-[var(--boutique-principale)]">
                     {formaterPrix(commande.total)}
                   </p>
                 </div>
@@ -413,7 +415,7 @@ Merci pour votre confiance !`;
                           : commande.id
                       )
                     }
-                    className="rounded-lg bg-[#DCE9DF] px-4 py-2.5 text-xs font-semibold text-[#164B35] transition hover:bg-[#164B35] hover:text-white"
+                    className="rounded-lg bg-[var(--boutique-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--boutique-principale)] transition hover:bg-[var(--boutique-principale)] hover:text-white"
                   >
                     {commandeOuverte === commande.id
                       ? "Masquer les détails"
@@ -429,7 +431,7 @@ Merci pour votre confiance !`;
                     onChange={(e) =>
                       modifierStatut(commande.id, e.target.value)
                     }
-                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-[#23865B] disabled:opacity-50"
+                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-[var(--boutique-secondaire)] disabled:opacity-50"
                   >
                     {statuts.map((statut) => (
                       <option key={statut} value={statut}>
@@ -454,9 +456,9 @@ Merci pour votre confiance !`;
               </div>
 
               {commandeOuverte === commande.id && (
-                <div className="mt-5 space-y-5 rounded-xl bg-[#FAFAF5] p-4">
+                <div className="mt-5 space-y-5 rounded-xl bg-[var(--boutique-fond)] p-4">
                   <div>
-                    <h4 className="mb-3 font-bold text-[#164B35]">
+                    <h4 className="mb-3 font-bold text-[var(--boutique-principale)]">
                       Articles commandés
                     </h4>
 
@@ -475,7 +477,7 @@ Merci pour votre confiance !`;
                             </p>
 
                             {article.taille && (
-                              <p className="mt-1 text-xs text-[#23865B]">
+                              <p className="mt-1 text-xs text-[var(--boutique-secondaire)]">
                                 Taille : {article.taille}
                               </p>
                             )}
@@ -485,7 +487,7 @@ Merci pour votre confiance !`;
                             </p>
                           </div>
 
-                          <p className="shrink-0 text-sm font-semibold text-[#164B35]">
+                          <p className="shrink-0 text-sm font-semibold text-[var(--boutique-principale)]">
                             {formaterPrix(article.total)}
                           </p>
                         </div>
@@ -504,7 +506,7 @@ Merci pour votre confiance !`;
                       <span>{formaterPrix(commande.frais_livraison)}</span>
                     </div>
 
-                    <div className="flex justify-between border-t border-gray-200 pt-3 font-bold text-[#164B35]">
+                    <div className="flex justify-between border-t border-gray-200 pt-3 font-bold text-[var(--boutique-principale)]">
                       <span>Total</span>
                       <span>{formaterPrix(commande.total)}</span>
                     </div>
@@ -512,7 +514,7 @@ Merci pour votre confiance !`;
 
                   {commande.client_remarques && (
                     <div className="border-t border-gray-200 pt-4">
-                      <h4 className="text-sm font-bold text-[#164B35]">
+                      <h4 className="text-sm font-bold text-[var(--boutique-principale)]">
                         Remarques du client
                       </h4>
 
@@ -528,7 +530,7 @@ Merci pour votre confiance !`;
         </div>
       )}
 
-      <div className="border-t border-gray-100 bg-[#FAFAF5] px-6 py-4 md:px-8">
+      <div className="border-t border-gray-100 bg-[var(--boutique-fond)] px-6 py-4 md:px-8">
         <p className="text-xs text-gray-500">
           {commandesFiltrees.length} commande(s) affichée(s) sur {commandes.length}
         </p>

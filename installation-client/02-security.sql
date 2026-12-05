@@ -18,9 +18,11 @@ AS $function$
     );
 $function$;
 
-REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.is_admin() FROM anon;
-GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+REVOKE ALL ON FUNCTION public.is_admin()
+FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.is_admin()
+TO authenticated;
 
 
 
@@ -64,20 +66,6 @@ TO authenticated
 USING ((SELECT public.is_admin()));
 
 
-
-CREATE POLICY "Public can create orders"
-ON public.orders
-FOR INSERT
-TO anon, authenticated
-WITH CHECK (
-    statut = 'En attente'
-    AND jsonb_typeof(articles) = 'array'
-    AND jsonb_array_length(articles) > 0
-    AND sous_total >= 0
-    AND frais_livraison >= 0
-    AND total >= 0
-);
-
 CREATE POLICY "Admins can view orders"
 ON public.orders
 FOR SELECT
@@ -107,19 +95,26 @@ USING (user_id = (SELECT auth.uid()));
 
 
 
-REVOKE ALL ON TABLE public.admins FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.admins
+FROM PUBLIC, anon, authenticated;
 
-GRANT SELECT ON TABLE public.admins TO authenticated;
+GRANT SELECT ON TABLE public.admins
+TO authenticated;
 
-GRANT SELECT ON TABLE public.products TO anon, authenticated;
+
+GRANT SELECT ON TABLE public.products
+TO anon, authenticated;
+
 
 GRANT INSERT, UPDATE, DELETE
-ON TABLE public.products TO authenticated;
+ON TABLE public.products
+TO authenticated;
 
-GRANT SELECT, UPDATE, DELETE
-ON TABLE public.orders TO authenticated;
 
-GRANT INSERT (
+REVOKE ALL ON TABLE public.orders
+FROM PUBLIC, anon, authenticated;
+
+REVOKE INSERT (
     client_nom,
     client_telephone,
     client_adresse,
@@ -129,12 +124,21 @@ GRANT INSERT (
     frais_livraison,
     total
 )
-ON TABLE public.orders TO anon, authenticated;
+ON TABLE public.orders
+FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, UPDATE, DELETE
+ON TABLE public.orders
+TO authenticated;
 
 
 
 
-GRANT USAGE ON SEQUENCE public.products_id_seq TO anon, authenticated;
-GRANT USAGE ON SEQUENCE public.orders_id_seq TO anon, authenticated;
+REVOKE ALL ON SEQUENCE public.products_id_seq
+FROM PUBLIC, anon, authenticated;
 
+REVOKE ALL ON SEQUENCE public.orders_id_seq
+FROM PUBLIC, anon, authenticated;
 
+GRANT USAGE ON SEQUENCE public.products_id_seq
+TO authenticated;

@@ -1,15 +1,14 @@
-
 @import "tailwindcss";
 
 :root {
-  --boutique-principale: #164b35;
-  --boutique-secondaire: #23865b;
-  --boutique-accent: #dce9df;
-  --boutique-fond: #fafaf5;
-  --boutique-texte: #202820;
+  --boutique-principale: #020024;
+  --boutique-secondaire: #090979;
+  --boutique-accent: #dbeafe;
+  --boutique-fond: #f5f7ff;
+  --boutique-texte: #17172b;
 }
 
-@theme {
+@theme inline {
   --color-forest: var(--boutique-principale);
   --color-emerald: var(--boutique-secondaire);
   --color-sage: var(--boutique-accent);
