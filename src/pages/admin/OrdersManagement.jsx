@@ -17,11 +17,11 @@ function OrdersManagement() {
   const [message, setMessage] = useState("");
   const [commandeOuverte, setCommandeOuverte] = useState(null);
   const [modificationId, setModificationId] = useState(null);
+  const [suppressionId, setSuppressionId] = useState(null);
   const [recherche, setRecherche] = useState("");
   const [filtreStatut, setFiltreStatut] = useState("Toutes");
 
   async function chargerCommandes() {
-    setLoading(true);
     setErreur("");
 
     const { data, error } = await supabase
@@ -39,7 +39,30 @@ function OrdersManagement() {
   }
 
   useEffect(() => {
-    chargerCommandes();
+    let actif = true;
+
+    async function chargerAuDemarrage() {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!actif) return;
+
+      if (error) {
+        setErreur(error.message);
+      } else {
+        setCommandes(data || []);
+      }
+
+      setLoading(false);
+    }
+
+    chargerAuDemarrage();
+
+    return () => {
+      actif = false;
+    };
   }, []);
 
   async function modifierStatut(id, statut) {
@@ -67,6 +90,41 @@ function OrdersManagement() {
     }
 
     setModificationId(null);
+  }
+
+  async function supprimerCommande(commande) {
+    const confirmation = window.confirm(
+      `Voulez-vous vraiment supprimer définitivement la commande #${commande.id} de ${commande.client_nom} ?`
+    );
+
+    if (!confirmation) return;
+
+    setErreur("");
+    setMessage("");
+    setSuppressionId(commande.id);
+
+    const { error } = await supabase
+      .from("orders")
+      .delete()
+      .eq("id", commande.id);
+
+    if (error) {
+      setErreur(
+        `Impossible de supprimer la commande : ${error.message}`
+      );
+    } else {
+      setCommandes((anciennes) =>
+        anciennes.filter((c) => c.id !== commande.id)
+      );
+
+      if (commandeOuverte === commande.id) {
+        setCommandeOuverte(null);
+      }
+
+      setMessage(`La commande #${commande.id} a été supprimée.`);
+    }
+
+    setSuppressionId(null);
   }
 
   function formaterPrix(prix) {
@@ -206,7 +264,9 @@ Merci pour votre confiance !`;
         </div>
 
         <div className="rounded-xl bg-emerald-50 p-4">
-          <p className="text-sm text-emerald-700">Chiffre d'affaires livré</p>
+          <p className="text-sm text-emerald-700">
+            Chiffre d'affaires livré
+          </p>
           <p className="mt-2 text-xl font-bold text-emerald-800">
             {formaterPrix(chiffreAffaires)}
           </p>
@@ -362,7 +422,10 @@ Merci pour votre confiance !`;
 
                   <select
                     value={commande.statut}
-                    disabled={modificationId === commande.id}
+                    disabled={
+                      modificationId === commande.id ||
+                      suppressionId === commande.id
+                    }
                     onChange={(e) =>
                       modifierStatut(commande.id, e.target.value)
                     }
@@ -374,6 +437,19 @@ Merci pour votre confiance !`;
                       </option>
                     ))}
                   </select>
+
+                  <button
+                    onClick={() => supprimerCommande(commande)}
+                    disabled={
+                      suppressionId === commande.id ||
+                      modificationId === commande.id
+                    }
+                    className="rounded-lg bg-red-100 px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
+                  >
+                    {suppressionId === commande.id
+                      ? "Suppression..."
+                      : "Supprimer"}
+                  </button>
                 </div>
               </div>
 

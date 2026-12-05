@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 import { BOUTIQUE } from "../config";
 
 function Header() {

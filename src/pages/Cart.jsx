@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 import { BOUTIQUE } from "../config";
 
 function Cart() {
@@ -15,7 +15,7 @@ function Cart() {
 
   if (panier.length === 0) {
     return (
-      <div className="flex min-h-96 flex-col items-center justify-center py-16 text-center">
+      <div className="relative my-8 overflow-hidden rounded-3xl bg-linear-to-br from-forest via-emerald to-forest px-6 py-20 text-white md:px-16 md:py-28">
         <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-sage text-4xl text-forest">
           ♡
         </div>

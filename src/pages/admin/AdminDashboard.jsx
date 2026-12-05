@@ -45,8 +45,6 @@ function AdminDashboard() {
   }, [imagePreview]);
 
   async function chargerProduits() {
-    setLoading(true);
-
     const { data, error } = await supabase
       .from("products")
       .select("*")
@@ -62,8 +60,31 @@ function AdminDashboard() {
   }
 
   useEffect(() => {
-    chargerProduits();
-  }, []);
+  let actif = true;
+
+  async function chargerAuDemarrage() {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (!actif) return;
+
+    if (error) {
+      setErreur(error.message);
+    } else {
+      setProducts(data || []);
+    }
+
+    setLoading(false);
+  }
+
+  chargerAuDemarrage();
+
+  return () => {
+    actif = false;
+  };
+}, []);
 
   function modifierChamp(e) {
     const { name, value, type, checked } = e.target;
@@ -367,8 +388,6 @@ function AdminDashboard() {
         </div>
       </header>
 
-        
-
       <section className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
@@ -427,7 +446,9 @@ function AdminDashboard() {
           </p>
         </div>
       </section>
+
       <OrdersManagement />
+
       {message && (
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
           <span className="font-bold">✓</span>

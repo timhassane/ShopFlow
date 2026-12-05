@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 import { formaterPrix, genererMessage, genererLien } from "../utils/whatsapp";
 import { BOUTIQUE } from "../config";
 import { supabase } from "../../supabase.js";

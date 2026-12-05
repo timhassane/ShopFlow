@@ -85,7 +85,7 @@ function Shop() {
 
   return (
     <div className="bg-cream pb-16">
-      <section className="relative overflow-hidden bg-forest px-6 py-20 text-center text-white md:py-28">
+      <section className="relative my-8 overflow-hidden rounded-3xl bg-linear-to-br from-[#020024] via-[#090979] to-[#020024] px-6 py-20 text-center text-white md:px-16 md:py-28">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute -top-24 -right-20 h-80 w-80 rounded-full border border-white" />
           <div className="absolute -top-16 -right-12 h-64 w-64 rounded-full border border-white" />

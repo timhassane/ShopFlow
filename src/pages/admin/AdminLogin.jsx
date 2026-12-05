@@ -48,7 +48,7 @@ function AdminLogin() {
       <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
 
         <h1 className="text-2xl font-bold text-center mb-2">
-          Eliana Shop
+          Shop Flow
         </h1>
 
         <p className="text-center text-gray-500 mb-8">
@@ -74,7 +74,7 @@ function AdminLogin() {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full border rounded-lg p-3"
-              placeholder="admin@elianashop.com"
+              placeholder="admin@shopflow.com"
             />
           </div>
 

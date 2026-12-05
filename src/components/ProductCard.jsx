@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 
 function ProductCard({ produit }) {
   const { ajouter } = useCart();
@@ -55,7 +55,7 @@ function ProductCard({ produit }) {
           </span>
         )}
 
-        <span className="absolute bottom-0 left-0 w-full bg-forest/90 py-3 text-center text-xs uppercase tracking-[0.2em] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <span className="absolute bottom-0 left-0 w-full rounded-lg bg-[#020024] px-6 py-3 text-center text-sm font-semibold text-white shadow-xs opacity-0 transition-opacity duration-300 group-hover:opacity-100 hover:bg-[#090979] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#090979] disabled:cursor-not-allowed disabled:opacity-50">
           Découvrir
         </span>
       </Link>
@@ -75,7 +75,7 @@ function ProductCard({ produit }) {
         <button
           onClick={ajouterAuPanier}
           disabled={!produit.disponible}
-          className={`mt-4 w-full rounded-sm px-4 py-3 text-xs uppercase tracking-[0.15em] transition-all duration-300 active:scale-95 ${
+          className={`rounded-lg w-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition duration-200 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 ${
             !produit.disponible
               ? "cursor-not-allowed bg-gray-200 text-gray-400"
               : ajoute

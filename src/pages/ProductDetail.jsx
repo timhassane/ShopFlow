@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../../supabase.js";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 import { BOUTIQUE } from "../config";
 
 function ProductDetail() {

@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { FRAIS_LIVRAISON } from "../config";
-
-const CartContext = createContext();
+import { useEffect, useState } from "react";
+import CartContext from "./cartContext";
+import { BOUTIQUE } from "../config";
 
 const CLE_PANIER = "panier-v2";
 
@@ -9,6 +8,7 @@ function chargerPanier() {
   try {
     const sauvegarde = localStorage.getItem(CLE_PANIER);
     if (!sauvegarde) return [];
+
     const donnees = JSON.parse(sauvegarde);
     return Array.isArray(donnees) ? donnees : [];
   } catch {
@@ -94,7 +94,10 @@ export function CartProvider({ children }) {
     0
   );
 
-  const fraisLivraison = panier.length === 0 ? 0 : FRAIS_LIVRAISON;
+  // Les frais viennent directement de la configuration de la boutique.
+  const fraisLivraison =
+    panier.length === 0 ? 0 : BOUTIQUE.livraison.frais;
+
   const totalPrix = sousTotal + fraisLivraison;
 
   return (
@@ -114,8 +117,4 @@ export function CartProvider({ children }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  return useContext(CartContext);
 }

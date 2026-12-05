@@ -50,7 +50,7 @@ function Contact() {
             </a>
           </div>
 
-          <div className="bg-forest rounded-3xl p-8 text-white shadow-sm">
+          <div className="bg-linear-to-br from-[#020024] via-[#090979] to-[#020024] rounded-3xl p-8 text-white shadow-sm">
             <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-2xl mb-6">
               🕒
             </div>

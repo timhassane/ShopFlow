@@ -1,6 +1,6 @@
 export const BOUTIQUE = {
-  nom: "Eliana",
-  suffixe: "Shop",
+  nom: "Shop",
+  suffixe: "Flow",
   slogan: "L'élégance au quotidien",
   description:
     "Découvrez notre sélection de vêtements, chaussures et accessoires pour affirmer votre style.",
@@ -24,9 +24,9 @@ export const BOUTIQUE = {
 
   horaires: {
     semaine: "Lundi au samedi",
-    heureSemaine: "8h – 18h",
+    heureSemaine: "8h – 20h",
     dimanche: "Dimanche",
-    heureDimanche: "8h – 15h",
+    heureDimanche: "11h – 18h",
   },
 
   reseauxSociaux: {
@@ -36,12 +36,12 @@ export const BOUTIQUE = {
   },
 
   couleurs: {
-    principale: "#164B35",
-    secondaire: "#23865B",
-    accent: "#DCE9DF",
-    fond: "#FAFAF5",
-    texte: "#202820",
-  },
+  principale: "#020024",
+  secondaire: "#1E3A8A",
+  accent: "#9C9BBD",
+  fond: "#F8FAFC",
+  texte: "#172033",
+},
 
   whatsapp: "2250506804174",
   telephone: "+225 05 06 80 41 74",
