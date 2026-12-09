@@ -1,12 +1,69 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
-import { createClient } from "@supabase/supabase-js";
+
+const encoder = new TextEncoder();
+
+// Hachage sécurisé des identifiants
+async function hashIdentifier(value: string): Promise<string> {
+  const secret = Deno.env.get("ORDER_RATE_LIMIT_SECRET");
+
+  if (!secret) {
+    throw new Error("Secret de limitation absent.");
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(value)
+  );
+
+  return Array.from(new Uint8Array(signature))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Vérification d'une limite de tentatives
+async function checkRateLimit(
+  supabase: any,
+  identifier: string,
+  maximum: number
+): Promise<boolean> {
+  const identifierHash = await hashIdentifier(identifier);
+
+  const { data, error } = await supabase.rpc(
+    "check_order_rate_limit",
+    {
+      p_identifier_hash: identifierHash,
+      p_max_requests: maximum,
+    }
+  );
+
+  if (error) throw error;
+
+  return data === true;
+}
+
+// Récupération de l'adresse IP
+function getClientIp(req: Request): string | null {
+  const ip = req.headers.get("cf-connecting-ip")?.trim();
+
+  return ip || null;
+}
 
 export default {
   fetch: withSupabase(
     { auth: "publishable" },
     async (req, ctx) => {
       try {
+        // Autoriser uniquement les requêtes POST
         if (req.method !== "POST") {
           return Response.json(
             { erreur: "Méthode non autorisée." },
@@ -14,35 +71,34 @@ export default {
           );
         }
 
-        // Client administrateur : uniquement côté serveur
-        const secretKeys = JSON.parse(
-          Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"
-        );
+        // Lecture du JSON
+        const body = await req.json().catch(() => null);
 
-        const secretKey = secretKeys.default;
-
-        if (!secretKey) {
-          throw new Error("Clé secrète Supabase introuvable.");
+        if (!body || typeof body !== "object") {
+          return Response.json(
+            { erreur: "Corps de requête invalide." },
+            { status: 400 }
+          );
         }
 
-        const supabaseAdmin = createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          secretKey,
-          {
-            auth: {
-              persistSession: false,
-              autoRefreshToken: false,
-            },
-          }
-        );
-
-        const body = await req.json();
+        // Protection Honeypot
+        if (
+          typeof body.website === "string" &&
+          body.website.trim() !== ""
+        ) {
+          return Response.json(
+            { erreur: "Requête invalide." },
+            { status: 400 }
+          );
+        }
 
         const client = body.client;
         const articles = body.articles;
 
+        // Validation des informations du client
         if (
           !client ||
+          typeof client !== "object" ||
           typeof client.nom !== "string" ||
           client.nom.trim().length < 2 ||
           typeof client.telephone !== "string" ||
@@ -59,10 +115,11 @@ export default {
           );
         }
 
-        const ids = articles.map((article) => article.id);
-
+        // Validation individuelle des articles
         for (const article of articles) {
           if (
+            !article ||
+            typeof article !== "object" ||
             !Number.isInteger(Number(article.id)) ||
             Number(article.id) <= 0 ||
             !Number.isInteger(Number(article.quantite)) ||
@@ -76,12 +133,65 @@ export default {
           }
         }
 
-        // Récupération des vrais produits depuis la base
+        const supabaseAdmin = ctx.supabaseAdmin;
+
+        // Limitation par numéro de téléphone
+        const telephoneNormalise =
+          client.telephone.replace(/\D/g, "");
+
+        const telephoneAutorise = await checkRateLimit(
+          supabaseAdmin,
+          `phone:${telephoneNormalise}`,
+          5
+        );
+
+        if (!telephoneAutorise) {
+          return Response.json(
+            {
+              erreur:
+                "Trop de tentatives depuis ce numéro. Réessayez plus tard.",
+            },
+            { status: 429 }
+          );
+        }
+
+        // Limitation par adresse IP
+        const ip = getClientIp(req);
+
+        if (!ip) {
+          return Response.json(
+            {
+              erreur:
+                "Impossible de vérifier votre connexion. Veuillez réessayer plus tard.",
+            },
+            { status: 503 }
+          );
+        }
+
+        const ipAutorisee = await checkRateLimit(
+          supabaseAdmin,
+          `ip:${ip}`,
+          10
+        );
+
+        if (!ipAutorisee) {
+          return Response.json(
+            {
+              erreur:
+                "Trop de tentatives depuis votre connexion. Réessayez plus tard.",
+            },
+            { status: 429 }
+          );
+        }
+
+        const ids = articles.map((article) => Number(article.id));
+
+        // Récupération des vrais produits
         const { data: produits, error: produitsError } =
           await supabaseAdmin
             .from("products")
             .select("id, nom, prix, image, disponible, tailles")
-            .in("id", ids);
+            .in("id", [...new Set(ids)]);
 
         if (produitsError) throw produitsError;
 
@@ -93,12 +203,12 @@ export default {
         }
 
         let sousTotal = 0;
-
         const articlesVerifies = [];
 
+        // Vérification et calcul des articles
         for (const article of articles) {
           const produit = produits.find(
-            (p) => String(p.id) === String(article.id)
+            (p) => Number(p.id) === Number(article.id)
           );
 
           if (!produit || !produit.disponible) {
@@ -111,8 +221,12 @@ export default {
           const taille = article.taille || null;
 
           if (
-            taille &&
-            (!produit.tailles || !produit.tailles.includes(taille))
+            taille !== null &&
+            (
+              typeof taille !== "string" ||
+              !Array.isArray(produit.tailles) ||
+              !produit.tailles.includes(taille)
+            )
           ) {
             return Response.json(
               { erreur: "Une taille sélectionnée est invalide." },
@@ -131,7 +245,6 @@ export default {
           }
 
           const total = prix * quantite;
-
           sousTotal += total;
 
           articlesVerifies.push({
@@ -145,7 +258,7 @@ export default {
           });
         }
 
-        // Calcul des frais de livraison côté serveur
+        // Configuration de livraison
         const fraisFixes = Number(
           Deno.env.get("SHOP_SHIPPING_FEE") ?? "1500"
         );
@@ -157,6 +270,15 @@ export default {
           Deno.env.get("SHOP_FREE_SHIPPING_MINIMUM") ?? "0"
         );
 
+        if (
+          !Number.isFinite(fraisFixes) ||
+          fraisFixes < 0 ||
+          !Number.isFinite(minimumGratuit) ||
+          minimumGratuit < 0
+        ) {
+          throw new Error("Configuration de livraison invalide.");
+        }
+
         const fraisLivraison =
           livraisonGratuite && sousTotal >= minimumGratuit
             ? 0
@@ -164,7 +286,7 @@ export default {
 
         const total = sousTotal + fraisLivraison;
 
-        // Enregistrement sécurisé de la commande
+        // Enregistrement de la commande
         const { data: commande, error: commandeError } =
           await supabaseAdmin
             .from("orders")
@@ -194,6 +316,7 @@ export default {
           fraisLivraison,
           total,
         });
+
       } catch (error) {
         console.error("Erreur create-order :", error);
 

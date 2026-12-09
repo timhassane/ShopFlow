@@ -24,6 +24,7 @@ function Checkout() {
   const [erreurs, setErreurs] = useState({});
   const [erreurEnvoi, setErreurEnvoi] = useState("");
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [website, setWebsite] = useState("");
 
   if (panier.length === 0) {
     return (
@@ -120,6 +121,7 @@ function Checkout() {
         "create-order",
         {
           body: {
+            website,
             client: {
               nom: client.nom.trim(),
               telephone: telephoneComplet,
@@ -176,7 +178,9 @@ function Checkout() {
       fenetre.close();
 
       setErreurEnvoi(
-        "Impossible d'enregistrer votre commande. Vérifiez votre connexion et réessayez."
+        error?.context?.status === 429
+          ? "Trop de tentatives. Veuillez patienter avant de réessayer (environ 1h)."
+          : "Impossible d'enregistrer votre commande. Vérifiez votre connexion et réessayez."
       );
     } finally {
       setEnvoiEnCours(false);
@@ -208,6 +212,17 @@ function Checkout() {
           className="space-y-6 rounded-3xl border border-sage bg-white p-6 shadow-sm md:p-8 lg:col-span-2"
           noValidate
         >
+          {/* Champ Honeypot anti-robot */}
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-px w-px overflow-hidden"
+          />
           <div>
             <h2 className="text-xl font-bold text-forest">
               Informations personnelles
