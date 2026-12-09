@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../supabase.js";
 import { BOUTIQUE } from "../../config";
 import OrdersManagement from "./OrdersManagement";
+import BulkProductUpload from "./BulkProductUpload";
 
 const formulaireInitial = {
   nom: "",
@@ -35,6 +36,8 @@ function AdminDashboard() {
 
   const [message, setMessage] = useState("");
   const [erreur, setErreur] = useState("");
+
+  const [afficherAjoutMultiple, setAfficherAjoutMultiple] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -448,7 +451,6 @@ function AdminDashboard() {
       </section>
 
       <OrdersManagement />
-
       {message && (
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
           <span className="font-bold">✓</span>
@@ -712,6 +714,33 @@ function AdminDashboard() {
           </div>
         </form>
       </section>
+
+      <div className="mb-6">
+        <button
+          type="button"
+          onClick={() => setAfficherAjoutMultiple((visible) => !visible)}
+          className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[var(--boutique-principale)] px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-[var(--boutique-secondaire)]"
+        >
+          <span className="text-xl">
+            {afficherAjoutMultiple ? "−" : "+"}
+          </span>
+
+          {afficherAjoutMultiple
+            ? "Masquer le formulaire"
+            : "Ajouter plusieurs produits"}
+        </button>
+      </div>
+
+      {afficherAjoutMultiple && (
+        <BulkProductUpload
+          onSuccess={async (count) => {
+            setMessage(`${count} produit(s) ajouté(s) avec succès !`);
+            setErreur("");
+            await chargerProduits();
+            setAfficherAjoutMultiple(false);
+          }}
+        />
+      )}
 
       <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-6 py-5 md:px-8">
