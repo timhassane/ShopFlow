@@ -50,6 +50,89 @@ function ProductDetail() {
     ? produit.tailles
     : [];
 
+    useEffect(() => {
+      if (!produit) return;
+
+      // Sauvegarder les métadonnées précédentes
+      const ancienTitre = document.title;
+
+      const metaDescription = document.querySelector(
+        'meta[name="description"]'
+      );
+
+      const ancienneDescription = metaDescription?.content;
+
+      const lienCanonical = document.querySelector(
+        'link[rel="canonical"]'
+      );
+
+      const ancienneCanonical = lienCanonical?.href;
+
+      // Titre SEO du produit
+      document.title = `${produit.nom} | KAMSO TOMMY BOUTIQUE`;
+
+      // Description SEO
+      const description = (
+        produit.description ||
+        `Découvrez ${produit.nom} chez KAMSO TOMMY BOUTIQUE.`
+      ).slice(0, 160);
+
+      if (metaDescription) {
+        metaDescription.content = description;
+      }
+
+      // URL canonique
+      const urlProduit = `${window.location.origin}/produit/${produit.id}`;
+
+      if (lienCanonical) {
+        lienCanonical.href = urlProduit;
+      }
+
+      // Données structurées Product pour Google
+      const donneesProduit = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: produit.nom,
+        description: description,
+        image: new URL(imageProduit, window.location.origin).href,
+        brand: {
+          "@type": "Brand",
+          name: "KAMSO TOMMY",
+        },
+        offers: {
+          "@type": "Offer",
+          url: urlProduit,
+          priceCurrency: "XOF",
+          price: Number(produit.prix),
+          availability: produit.disponible
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        },
+      };
+
+      const scriptSEO = document.createElement("script");
+      scriptSEO.type = "application/ld+json";
+      scriptSEO.id = "donnees-produit-seo";
+      scriptSEO.textContent = JSON.stringify(donneesProduit);
+
+      document.head.appendChild(scriptSEO);
+
+      // Restaurer les métadonnées précédentes
+      return () => {
+        document.title = ancienTitre;
+
+        if (metaDescription) {
+          metaDescription.content = ancienneDescription;
+        }
+
+        if (lienCanonical) {
+          lienCanonical.href = ancienneCanonical;
+        }
+
+        scriptSEO.remove();
+      };
+    }, [produit, imageProduit]);
+
   function ajouterAuPanier() {
     if (tailles.length > 0 && !tailleSelectionnee) {
       setMessageTaille("Veuillez sélectionner une taille avant de continuer.");
