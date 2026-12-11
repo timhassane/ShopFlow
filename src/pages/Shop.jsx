@@ -11,6 +11,7 @@ function Shop() {
 
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("Toutes");
+  const [typeProduit, setTypeProduit] = useState("Tous");
   const [tri, setTri] = useState("aucun");
 
   useEffect(() => {
@@ -43,7 +44,10 @@ function Shop() {
     const correspondCategorie =
       categorie === "Toutes" || p.categorie === categorie;
 
-    return correspondNom && correspondCategorie;
+    const correspondType =
+      typeProduit === "Tous" || p.type === typeProduit;
+
+    return correspondNom && correspondCategorie && correspondType;
   });
 
   if (tri === "croissant") {
@@ -59,6 +63,7 @@ function Shop() {
   function reinitialiserFiltres() {
     setRecherche("");
     setCategorie("Toutes");
+    setTypeProduit("Tous");
     setTri("aucun");
   }
 
@@ -117,7 +122,7 @@ function Shop() {
             </p>
 
             <h2 className="text-2xl font-semibold tracking-wide text-forest md:text-3xl">
-              Tous nos articles
+              {categorie === "Toutes" ? "Tous nos articles" : categorie}
             </h2>
           </div>
 
@@ -135,6 +140,8 @@ function Shop() {
             setRecherche={setRecherche}
             categorie={categorie}
             setCategorie={setCategorie}
+            typeProduit={typeProduit}
+            setTypeProduit={setTypeProduit}
             tri={tri}
             setTri={setTri}
             categories={categories}

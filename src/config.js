@@ -68,6 +68,7 @@ const CONFIG_BOUTIQUE = {
   categories: [
     "Vêtements",
     "Chaussures",
+    "Enfants",
     "Sacs",
     "Accessoires",
     "Produits cosmétiques",

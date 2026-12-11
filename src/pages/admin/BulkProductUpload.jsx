@@ -21,11 +21,20 @@ const categories = Array.isArray(BOUTIQUE.categories)
       "Produits cosmétiques",
     ];
 
+const TYPES_PRODUITS = {
+  Vêtements: ["T-shirts", "Polos", "Chemises", "Pantalons"],
+  Chaussures: ["Baskets", "Sandales"],
+  Sacs: ["Sacs à main", "Sacs à dos", "Sacoches"],
+  Accessoires: ["Montres", "Ceintures", "Casquettes"],
+  "Produits cosmétiques": ["Parfums", "Soins"],
+};
+
 export default function BulkProductUpload({ onSuccess }) {
   const [fichiers, setFichiers] = useState([]);
   const [nomCommun, setNomCommun] = useState("");
   const [prix, setPrix] = useState("");
   const [categorie, setCategorie] = useState(categories[0] || "");
+  const [typeProduit, setTypeProduit] = useState("");
   const [description, setDescription] = useState("");
   const [tailles, setTailles] = useState([]);
   const [disponible, setDisponible] = useState(true);
@@ -96,6 +105,11 @@ export default function BulkProductUpload({ onSuccess }) {
       return;
     }
 
+    if (!typeProduit) {
+      setErreur("Veuillez sélectionner un type de produit.");
+      return;
+    }
+
     setChargement(true);
 
     const cheminsImages = [];
@@ -130,6 +144,7 @@ export default function BulkProductUpload({ onSuccess }) {
           nom: nomCommun.trim(),
           prix: Number(prix),
           categorie,
+          type: typeProduit,
           image: urlData.publicUrl,
           description,
           tailles,
@@ -150,6 +165,7 @@ export default function BulkProductUpload({ onSuccess }) {
       setFichiers([]);
       setNomCommun("");
       setPrix("");
+      setTypeProduit("");
       setDescription("");
       setTailles([]);
       setDisponible(true);
@@ -291,7 +307,10 @@ export default function BulkProductUpload({ onSuccess }) {
 
           <select
             value={categorie}
-            onChange={(event) => setCategorie(event.target.value)}
+            onChange={(event) => {
+              setCategorie(event.target.value);
+              setTypeProduit("");
+            }}
             className="w-full rounded-lg border border-slate-300 p-3"
           >
             {categories.map((cat) => (
@@ -301,7 +320,27 @@ export default function BulkProductUpload({ onSuccess }) {
             ))}
           </select>
         </div>
+        {/* Type de produit */}
+        <div>
+          <label className="mb-2 block font-semibold text-slate-700">
+            Type de produit
+          </label>
 
+          <select
+            value={typeProduit}
+            onChange={(event) => setTypeProduit(event.target.value)}
+            required
+            className="w-full rounded-lg border border-slate-300 p-3"
+          >
+            <option value="">Choisir un type</option>
+
+            {(TYPES_PRODUITS[categorie] || []).map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+        </div>
         {/* Description */}
         <div>
           <label className="mb-2 block font-semibold text-slate-700">

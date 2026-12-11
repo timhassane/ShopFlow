@@ -1,5 +1,42 @@
 import { useEffect, useRef, useState } from "react";
 
+const TYPES_PRODUITS = {
+  Vêtements: [
+    "T-shirts",
+    "Polos",
+    "Chemises",
+    "Pantalons",
+  ],
+  Chaussures: [
+    "Baskets",
+    "Sandales",
+  ],
+  Enfants: [
+    "T-shirts",
+    "Polos",
+    "Chemises",
+    "Robes",
+    "Pantalons",
+    "Ensembles",
+    "Baskets",
+    "Sandales",
+  ],
+  Sacs: [
+    "Sacs à main",
+    "Sacs à dos",
+    "Sacoches",
+  ],
+  Accessoires: [
+    "Montres",
+    "Ceintures",
+    "Casquettes",
+  ],
+  "Produits cosmétiques": [
+    "Parfums",
+    "Soins",
+  ],
+};
+
 function CustomSelect({ valeur, options, onChange, placeholder }) {
   const [ouvert, setOuvert] = useState(false);
   const selectRef = useRef(null);
@@ -108,6 +145,8 @@ function Filters({
   setRecherche,
   categorie,
   setCategorie,
+  typeProduit,
+  setTypeProduit,
   tri,
   setTri,
   categories,
@@ -120,14 +159,32 @@ function Filters({
     })),
   ];
 
+  const typesDisponibles =
+    categorie === "Toutes"
+      ? [...new Set(Object.values(TYPES_PRODUITS).flat())]
+      : TYPES_PRODUITS[categorie] || [];
+
+  const optionsTypes = [
+    { value: "Tous", label: "Tous les types" },
+    ...typesDisponibles.map((type) => ({
+      value: type,
+      label: type,
+    })),
+  ];
+
   const optionsTri = [
     { value: "aucun", label: "Trier par..." },
     { value: "croissant", label: "Prix croissant" },
     { value: "decroissant", label: "Prix décroissant" },
   ];
 
+  function changerCategorie(nouvelleCategorie) {
+    setCategorie(nouvelleCategorie);
+    setTypeProduit("Tous");
+  }
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-8">
       <div className="relative">
         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-forest">
           <svg
@@ -158,8 +215,15 @@ function Filters({
       <CustomSelect
         valeur={categorie}
         options={optionsCategories}
-        onChange={setCategorie}
+        onChange={changerCategorie}
         placeholder="Toutes les catégories"
+      />
+
+      <CustomSelect
+        valeur={typeProduit}
+        options={optionsTypes}
+        onChange={setTypeProduit}
+        placeholder="Tous les types"
       />
 
       <CustomSelect

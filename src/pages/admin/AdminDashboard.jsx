@@ -9,10 +9,29 @@ const formulaireInitial = {
   nom: "",
   prix: "",
   categorie: "",
+  type: "",
   image: "",
   description: "",
   tailles: [],
   disponible: true,
+};
+
+const TYPES_PRODUITS = {
+  Vêtements: ["T-shirts", "Polos", "Chemises", "Pantalons"],
+  Chaussures: ["Baskets", "Sandales"],
+    Enfants: [
+    "T-shirts",
+    "Polos",
+    "Chemises",
+    "Robes",
+    "Pantalons",
+    "Ensembles",
+    "Baskets",
+    "Sandales",
+  ],
+  Sacs: ["Sacs à main", "Sacs à dos", "Sacoches"],
+  Accessoires: ["Montres", "Ceintures", "Casquettes"],
+  "Produits cosmétiques": ["Parfums", "Soins"],
 };
 
 const taillesVetements = ["S", "M", "L", "XL", "XXL", "XXXL"];
@@ -90,13 +109,14 @@ function AdminDashboard() {
 }, []);
 
   function modifierChamp(e) {
-    const { name, value, type, checked } = e.target;
+  const { name, value, type, checked } = e.target;
 
-    setFormulaire((ancien) => ({
-      ...ancien,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  }
+  setFormulaire((ancien) => ({
+    ...ancien,
+    [name]: type === "checkbox" ? checked : value,
+    ...(name === "categorie" ? { type: "" } : {}),
+  }));
+}
 
   function modifierTaille(taille) {
     setFormulaire((ancien) => ({
@@ -224,6 +244,7 @@ function AdminDashboard() {
         nom: formulaire.nom.trim(),
         prix,
         categorie: formulaire.categorie.trim(),
+        type: formulaire.type,
         image: imageUrl,
         description: formulaire.description.trim(),
         tailles: formulaire.tailles,
@@ -287,6 +308,7 @@ function AdminDashboard() {
       nom: produit.nom || "",
       prix: String(produit.prix ?? ""),
       categorie: produit.categorie || "",
+      type: produit.type || "",
       image: produit.image || "",
       description: produit.description || "",
       tailles: Array.isArray(produit.tailles)
@@ -525,15 +547,45 @@ function AdminDashboard() {
                 Catégorie *
               </label>
 
-              <input
+              <select
                 name="categorie"
                 value={formulaire.categorie}
                 onChange={modifierChamp}
                 required
                 className={inputStyle}
-                placeholder="Ex : Vêtements"
-              />
+              >
+                <option value="">Choisir une catégorie</option>
+                <option value="Vêtements">Vêtements</option>
+                <option value="Chaussures">Chaussures</option>
+                <option value="Enfants">Enfants</option>
+                <option value="Sacs">Sacs</option>
+                <option value="Accessoires">Accessoires</option>
+                <option value="Produits cosmétiques">Produits cosmétiques</option>
+              </select>
             </div>
+          </div>
+
+              
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-[var(--boutique-texte)]">
+              Type de produit *
+            </label>
+
+            <select
+              name="type"
+              value={formulaire.type}
+              onChange={modifierChamp}
+              required
+              className={inputStyle}
+            >
+              <option value="">Choisir un type</option>
+
+              {(TYPES_PRODUITS[formulaire.categorie] || []).map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="rounded-2xl border border-gray-100 bg-[var(--boutique-fond)] p-5">
@@ -712,6 +764,8 @@ function AdminDashboard() {
               </button>
             )}
           </div>
+          
+
         </form>
       </section>
 
